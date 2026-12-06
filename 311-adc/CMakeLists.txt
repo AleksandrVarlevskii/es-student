@@ -16,6 +16,11 @@ add_compile_options(-Wall)
 # ==========================================
 add_subdirectory(../libs ${CMAKE_BINARY_DIR}/libs)
 
+# Не отправлять отладочные строки текстового протокола в USB-ответы команд.
+target_compile_definitions(stdio_text_protocol PRIVATE
+    LOG_LEVEL=2
+)
+
 # выключатель профилирования
 target_compile_definitions(profiling PUBLIC
     PROFILING_ENABLED=1

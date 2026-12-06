@@ -3,45 +3,40 @@
 устройство: 2e8a:000a
 серийный номер: 503558607A62241F
 порт: COM7
-начало: 2026-12-06T17:17:41
+начало: 2026-12-06T17:28:16
    0.000 --> 
-   0.504 --> help
-   0.505 <-- help
-   0.505 <-- dbg stdio_text_protocol_handle:39 got help
-   0.505 <-- help               lists all device commands, starting with help, one line per command
-   0.505 <-- info               device passport
-   0.505 <-- uptime             time since reset
-   0.505 <-- get_voltage        voltage on GP26, ADC input 0
-   0.506 <-- led_enable         turn LED on
-   0.506 <-- led_disable        turn LED off
-   0.506 <-- led_blink          start blinking
-   0.506 <-- led_period         set blink period: led_period [ms]
-   0.506 <-- button             get button click count and reset: button
-   0.506 <-- pi_start           starts the calculation of pi and responds immediately, without waiting for the result.
-   0.506 <-- pi                 displays the result of the last calculation or the calculation status if there is no result.
-   0.506 <-- profiling          print all stopwatches since reset
+   0.501 --> help
+   0.502 <-- help
+   0.502 <-- help               lists all device commands, starting with help, one line per command
+   0.502 <-- info               device passport
+   0.502 <-- uptime             time since reset
+   0.502 <-- get_voltage        voltage on GP26, ADC input 0
+   0.502 <-- led_enable         turn LED on
+   0.502 <-- led_disable        turn LED off
+   0.502 <-- led_blink          start blinking
+   0.503 <-- led_period         set blink period: led_period [ms]
+   0.503 <-- button             get button click count and reset: button
+   0.563 <-- pi_start           starts the calculation of pi and responds immediately, without waiting for the result.
+   0.564 <-- pi                 displays the result of the last calculation or the calculation status if there is no result.
+   0.565 <-- profiling          print all stopwatches since reset
    0.565 <-- profiling_reset    reset all stopwatches
-   1.507 --> info
-   1.508 <-- info
-   1.508 <-- dbg stdio_text_protocol_handle:39 got info
-   1.508 <-- name: es-adc
-   1.508 <-- version: 1.0.0
-   1.508 <-- project: 311-adc
-   1.508 <-- repo: https://github.com/AleksandrVarlevskii/es-student
-   1.508 <-- board: pico
-   1.508 <-- serial: 503558607A62241F
-   1.508 <-- chip: manufacturer 0x927, part 0x0002, revision 2
-   1.569 <-- pico-sdk: 2.3.0
-   2.514 --> get_voltage
-   2.576 <-- get_voltage
-   2.576 <-- dbg stdio_text_protocol_handle:39 got get_voltage
-   2.577 <-- voltage: 0.627 V
-   3.518 --> get_voltage
-   3.581 <-- get_voltage
-   3.581 <-- dbg stdio_text_protocol_handle:39 got get_voltage
-   3.581 <-- voltage: 0.639 V
-   4.580 --> get_voltage
-   4.642 <-- get_voltage
-   4.643 <-- dbg stdio_text_protocol_handle:39 got get_voltage
-   4.644 <-- voltage: 0.682 V
-итог: отправлено кадров 6, принято строк 34
+   1.506 --> info
+   1.569 <-- info
+   1.570 <-- name: es-adc
+   1.571 <-- version: 1.0.0
+   1.572 <-- project: 311-adc
+   1.572 <-- repo: https://github.com/AleksandrVarlevskii/es-student
+   1.572 <-- board: pico
+   1.572 <-- serial: 503558607A62241F
+   1.572 <-- chip: manufacturer 0x927, part 0x0002, revision 2
+   1.572 <-- pico-sdk: 2.3.0
+   2.511 --> get_voltage
+   2.573 <-- get_voltage
+   2.574 <-- voltage: 1.041 V
+   3.515 --> get_voltage
+   3.577 <-- get_voltage
+   3.578 <-- voltage: 0.517 V
+   4.520 --> get_voltage
+   4.581 <-- get_voltage
+   4.582 <-- voltage: 0.545 V
+итог: отправлено кадров 6, принято строк 29
