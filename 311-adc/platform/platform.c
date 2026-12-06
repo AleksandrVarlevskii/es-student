@@ -5,6 +5,7 @@
 // Вход АЦП: вывод GP26, канал 0
 #define ADC_PIN 26
 #define ADC_CHANNEL 0
+#define ADC_TEMP_CHANNEL 4
 
 // Опорное напряжение и число уровней 12-разрядного АЦП
 #define ADC_VREF_V 3.3f
@@ -53,6 +54,7 @@ void platform_init(void){
     platform_button_init();
     adc_init();
     adc_gpio_init(ADC_PIN);
+    adc_set_temp_sensor_enabled(true);
     return;
 }
 
@@ -60,5 +62,12 @@ float platform_voltage_read(void)
 {
     adc_select_input(ADC_CHANNEL);
     return adc_read() * ADC_VREF_V / ADC_LEVELS;
+}
+
+float platform_temp_read(void)
+{
+    adc_select_input(ADC_TEMP_CHANNEL);
+    const float sensor_voltage = adc_read() * ADC_VREF_V / ADC_LEVELS;
+    return 27.0f - (sensor_voltage - 0.706f) / 0.001721f;
 }
 
