@@ -29,6 +29,10 @@ static void cmd_profiling(const command_t *command);
 static void cmd_profiling_reset(const command_t *command);
 static void cmd_get_voltage(const command_t *command);
 static void cmd_get_temp(const command_t *command);
+static void cmd_tm_start(const command_t *command);
+static void cmd_tm_stop(const command_t *command);
+
+#define TELEMETRY_DEFAULT_PERIOD_MS 100u
 
 
 const api_command_t api_commands[] = {
@@ -36,6 +40,8 @@ const api_command_t api_commands[] = {
     { "uptime",          "time since reset",                                  cmd_uptime          },
     { "get_voltage",     "voltage on GP26, ADC input 0",                      cmd_get_voltage     },
     { "get_temp",        "chip temperature, degrees Celsius",                 cmd_get_temp        },
+    { "tm_start",        "start telemetry: tm_start [period_ms]",             cmd_tm_start        },
+    { "tm_stop",         "stop telemetry",                                    cmd_tm_stop         },
     
     // LED
     { "led_enable",      "turn LED on",                                       cmd_led_enable      },
@@ -115,6 +121,44 @@ static void cmd_get_temp(const command_t *command)
 {
     (void)command;
     printf("temp: %.1f C\r\n", (double)platform_temp_read());
+}
+
+void api_print_telemetry(const telemetry_record_t *record)
+{
+    if (record == NULL) {
+        return;
+    }
+
+    printf("tm: %llu %.3f %.1f\r\n",
+           (unsigned long long)record->time_us,
+           (double)record->voltage_v,
+           (double)record->temp_c);
+}
+
+static void cmd_tm_start(const command_t *command)
+{
+    uint32_t period_ms = TELEMETRY_DEFAULT_PERIOD_MS;
+
+    if (command->argc > 1 ||
+        (command->argc == 1 && !parse_u32(command->argv[0], &period_ms))) {
+        printf("error: usage tm_start [<period_ms>]\r\n");
+        return;
+    }
+
+    if (!telemetry_task_start(period_ms)) {
+        printf("error: period_ms must be at least 10\r\n");
+        return;
+    }
+
+    printf("telemetry: started, period %u ms\r\n",
+           (unsigned)telemetry_task_get_period_ms());
+}
+
+static void cmd_tm_stop(const command_t *command)
+{
+    (void)command;
+    telemetry_task_stop();
+    printf("telemetry: stopped\r\n");
 }
 
 

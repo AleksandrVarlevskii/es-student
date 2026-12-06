@@ -7,6 +7,7 @@
 #include "stdio-text-protocol/stdio-text-protocol.h"
 #include "button-task/button-task.h"
 #include "pi-task/pi-task.h"
+#include "telemetry-task/telemetry-task.h"
 #include "firmware.h"
 #include "platform/platform.h"
 
@@ -18,6 +19,7 @@ enum {
     STOPWATCH_LED,
     STOPWATCH_BUTTON,
     STOPWATCH_PI,
+    STOPWATCH_TELEMETRY,
     STOPWATCH_COUNT
 };
 
@@ -28,6 +30,7 @@ static void profiling_init_all(void)
     profiling_stopwatch_init(STOPWATCH_LED,     "led");
     profiling_stopwatch_init(STOPWATCH_BUTTON,  "button");
     profiling_stopwatch_init(STOPWATCH_PI,      "pi");
+    profiling_stopwatch_init(STOPWATCH_TELEMETRY, "telemetry");
 }
 
 
@@ -46,6 +49,7 @@ int main(){
     button_task_init(led_task_next_state);
     stdio_text_protocol_init();
     pi_task_init();
+    telemetry_task_init(api_print_telemetry);
     profiling_init_all();
 
 
@@ -66,6 +70,10 @@ int main(){
         profiling_start(STOPWATCH_PI);
         pi_task_handle();
         profiling_stop(STOPWATCH_PI);
+
+        profiling_start(STOPWATCH_TELEMETRY);
+        telemetry_task_handle();
+        profiling_stop(STOPWATCH_TELEMETRY);
 
         profiling_start(STOPWATCH_COMMAND);
         const command_t *command = stdio_text_protocol_handle();
