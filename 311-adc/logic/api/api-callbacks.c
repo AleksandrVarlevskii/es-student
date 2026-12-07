@@ -31,6 +31,8 @@ static void cmd_get_voltage(const command_t *command);
 static void cmd_get_temp(const command_t *command);
 static void cmd_tm_start(const command_t *command);
 static void cmd_tm_stop(const command_t *command);
+static void cmd_charge_on(const command_t *command);
+static void cmd_charge_off(const command_t *command);
 
 #define TELEMETRY_DEFAULT_PERIOD_MS 100u
 
@@ -42,6 +44,8 @@ const api_command_t api_commands[] = {
     { "get_temp",        "chip temperature, degrees Celsius",                 cmd_get_temp        },
     { "tm_start",        "start telemetry: tm_start [period_ms]",             cmd_tm_start        },
     { "tm_stop",         "stop telemetry",                                    cmd_tm_stop         },
+    { "charge_on",       "start charging the RC circuit",                     cmd_charge_on       },
+    { "charge_off",      "stop charging the RC circuit",                      cmd_charge_off      },
     
     // LED
     { "led_enable",      "turn LED on",                                       cmd_led_enable      },
@@ -159,6 +163,20 @@ static void cmd_tm_stop(const command_t *command)
     (void)command;
     telemetry_task_stop();
     printf("telemetry: stopped\r\n");
+}
+
+static void cmd_charge_on(const command_t *command)
+{
+    (void)command;
+    platform_charge_set(true);
+    printf("charge: on\r\n");
+}
+
+static void cmd_charge_off(const command_t *command)
+{
+    (void)command;
+    platform_charge_set(false);
+    printf("charge: off\r\n");
 }
 
 

@@ -11,6 +11,9 @@
 #define ADC_VREF_V 3.3f
 #define ADC_LEVELS 4096
 
+// Вывод GP22 подаёт питание на RC-цепь через резистор
+#define CHARGE_PIN 22
+
 
 
 //LED
@@ -41,6 +44,18 @@ bool platform_button_read(void){
     return !gpio_get(BUTTON_PIN);
 }
 
+static void platform_charge_init(void)
+{
+    gpio_init(CHARGE_PIN);
+    gpio_put(CHARGE_PIN, false);
+    gpio_set_dir(CHARGE_PIN, GPIO_OUT);
+}
+
+void platform_charge_set(bool on)
+{
+    gpio_put(CHARGE_PIN, on);
+}
+
 
 
 
@@ -52,6 +67,7 @@ void platform_init(void){
     stdio_init_all();
     platform_led_init();
     platform_button_init();
+    platform_charge_init();
     adc_init();
     adc_gpio_init(ADC_PIN);
     adc_set_temp_sensor_enabled(true);
