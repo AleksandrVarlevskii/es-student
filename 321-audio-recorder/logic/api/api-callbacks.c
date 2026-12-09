@@ -10,6 +10,7 @@
 #include "systime/systime.h"
 #include "platform/platform.h"
 #include "telemetry-task/telemetry-task.h"
+#include "block-task/block-task.h"
 
 #include <ctype.h>
 #include <errno.h>
@@ -38,6 +39,8 @@ static void cmd_timer_blink_start(const command_t *command);
 static void cmd_timer_blink_stop(const command_t *command);
 static void cmd_cap_start(const command_t *command);
 static void cmd_cap_dump(const command_t *command);
+static void cmd_dma_cap(const command_t *command);
+static void print_dma_cap(const uint16_t *samples, uint32_t count, uint32_t time_us);
 
 #define TELEMETRY_DEFAULT_PERIOD_MS 100u
 
@@ -55,6 +58,7 @@ const api_command_t api_commands[] = {
     { "timer_blink_stop",  "stop timer blink, number of toggles",               cmd_timer_blink_stop  },
     { "cap_start",        "capture ADC samples: cap_start <N> <period_us>",    cmd_cap_start         },
     { "cap_dump",         "print captured ADC samples and timing",              cmd_cap_dump          },
+    { "dma_cap",          "capture ADC block using DMA: dma_cap <N>",           cmd_dma_cap           },
     
     // LED
     { "led_enable",      "turn LED on",                                       cmd_led_enable      },
@@ -275,6 +279,45 @@ static void cmd_cap_dump(const command_t *command)
             printf(" %u", (unsigned)capture.samples[j]);
         }
         printf("\r\n");
+    }
+}
+
+static void print_dma_cap(const uint16_t *samples, uint32_t count, uint32_t time_us)
+{
+    if (samples == NULL || count == 0) {
+        return;
+    }
+
+    uint16_t min = samples[0];
+    uint16_t max = samples[0];
+    uint64_t sum = 0;
+    for (uint32_t i = 0; i < count; i++) {
+        if (samples[i] < min) min = samples[i];
+        if (samples[i] > max) max = samples[i];
+        sum += samples[i];
+    }
+
+    const uint64_t expected_us = (uint64_t)count * 1000000u / PLATFORM_SAMPLE_RATE_HZ;
+    const double mean = (double)sum / (double)count;
+    printf("dma_cap: %u samples in %u us, expected %llu us, min %u max %u mean %.1f\r\n",
+           (unsigned)count, (unsigned)time_us, (unsigned long long)expected_us,
+           (unsigned)min, (unsigned)max, mean);
+}
+
+static void cmd_dma_cap(const command_t *command)
+{
+    uint32_t count;
+    if (command->argc != 1 || !parse_u32(command->argv[0], &count)) {
+        printf("error: usage dma_cap <N>\r\n");
+        return;
+    }
+    if (count == 0 || count > PLATFORM_BLOCK_MAX) {
+        printf("error: N must be 1..8192\r\n");
+        return;
+    }
+    if (telemetry_task_get_state() == TELEMETRY_STATE_RUN ||
+        !block_task_start(count, print_dma_cap)) {
+        printf("error: adc busy\r\n");
     }
 }
 
