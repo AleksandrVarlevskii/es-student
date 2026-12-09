@@ -9,6 +9,7 @@
 #include "firmware.h"
 #include "systime/systime.h"
 #include "platform/platform.h"
+#include "telemetry-task/telemetry-task.h"
 
 #include <ctype.h>
 #include <errno.h>
@@ -35,6 +36,8 @@ static void cmd_charge_on(const command_t *command);
 static void cmd_charge_off(const command_t *command);
 static void cmd_timer_blink_start(const command_t *command);
 static void cmd_timer_blink_stop(const command_t *command);
+static void cmd_cap_start(const command_t *command);
+static void cmd_cap_dump(const command_t *command);
 
 #define TELEMETRY_DEFAULT_PERIOD_MS 100u
 
@@ -50,6 +53,8 @@ const api_command_t api_commands[] = {
     { "charge_off",      "stop charging the RC circuit",                      cmd_charge_off      },
     { "timer_blink_start", "blink led by timer: timer_blink_start <period_ms>", cmd_timer_blink_start },
     { "timer_blink_stop",  "stop timer blink, number of toggles",               cmd_timer_blink_stop  },
+    { "cap_start",        "capture ADC samples: cap_start <N> <period_us>",    cmd_cap_start         },
+    { "cap_dump",         "print captured ADC samples and timing",              cmd_cap_dump          },
     
     // LED
     { "led_enable",      "turn LED on",                                       cmd_led_enable      },
@@ -121,6 +126,10 @@ static void cmd_uptime(const command_t *command)
 static void cmd_get_voltage(const command_t *command)
 {
     (void)command;
+    if (platform_adc_busy()) {
+        printf("error: adc busy\r\n");
+        return;
+    }
     printf("voltage: %.3f V\r\n", (double)platform_voltage_read());
 }
 
@@ -128,6 +137,10 @@ static void cmd_get_voltage(const command_t *command)
 static void cmd_get_temp(const command_t *command)
 {
     (void)command;
+    if (platform_adc_busy()) {
+        printf("error: adc busy\r\n");
+        return;
+    }
     printf("temp: %.1f C\r\n", (double)platform_temp_read());
 }
 
@@ -150,6 +163,11 @@ static void cmd_tm_start(const command_t *command)
     if (command->argc > 1 ||
         (command->argc == 1 && !parse_u32(command->argv[0], &period_ms))) {
         printf("error: usage tm_start [<period_ms>]\r\n");
+        return;
+    }
+
+    if (platform_adc_busy()) {
+        printf("error: adc busy\r\n");
         return;
     }
 
@@ -205,6 +223,59 @@ static void cmd_timer_blink_stop(const command_t *command)
     (void)command;
     const uint32_t toggles = platform_blink_stop();
     printf("timer_blink: stopped, %u toggles\r\n", (unsigned)toggles);
+}
+
+static void cmd_cap_start(const command_t *command)
+{
+    uint32_t count;
+    uint32_t period_us;
+    if (command->argc != 2 || !parse_u32(command->argv[0], &count) ||
+        !parse_u32(command->argv[1], &period_us)) {
+        printf("error: usage cap_start <N> <period_us>\r\n");
+        return;
+    }
+
+    if (count == 0 || count > PLATFORM_CAPTURE_MAX || period_us < 10) {
+        printf("error: N must be 1..2000, period_us at least 10\r\n");
+        return;
+    }
+
+    if (telemetry_task_get_state() == TELEMETRY_STATE_RUN ||
+        !platform_capture_start(count, period_us)) {
+        printf("error: adc busy\r\n");
+        return;
+    }
+
+    printf("capture: started, %u samples, period %u us\r\n",
+           (unsigned)count, (unsigned)period_us);
+}
+
+static void cmd_cap_dump(const command_t *command)
+{
+    (void)command;
+    platform_capture_t capture;
+    platform_capture_get(&capture);
+    if (capture.count == 0) {
+        printf("error: no capture\r\n");
+        return;
+    }
+    if (!platform_capture_done()) {
+        printf("error: capture in progress\r\n");
+        return;
+    }
+
+    printf("capture: %u samples, period %u us, interval %u..%u us, handler %.1f %%\r\n",
+           (unsigned)capture.count, (unsigned)capture.period_us,
+           (unsigned)capture.min_interval_us, (unsigned)capture.max_interval_us,
+           (double)capture.handler_percent);
+    for (uint32_t i = 0; i < capture.count; i += 16) {
+        printf("cap:");
+        const uint32_t end = (i + 16 < capture.count) ? i + 16 : capture.count;
+        for (uint32_t j = i; j < end; j++) {
+            printf(" %u", (unsigned)capture.samples[j]);
+        }
+        printf("\r\n");
+    }
 }
 
 

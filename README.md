@@ -19,3 +19,4 @@
 ![](https://github.com/AleksandrVarlevskii/es-student/actions/workflows/check-3-1-4.yml/badge.svg)
 ![](https://github.com/AleksandrVarlevskii/es-student/actions/workflows/check-3-1-5.yml/badge.svg)
 ![](https://github.com/AleksandrVarlevskii/es-student/actions/workflows/check-3-2-1.yml/badge.svg)
+![](https://github.com/AleksandrVarlevskii/es-student/actions/workflows/check-3-2-2.yml/badge.svg)
