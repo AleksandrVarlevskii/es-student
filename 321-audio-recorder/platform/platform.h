@@ -67,3 +67,8 @@ void platform_write(const void *data, uint32_t bytes);
 
 // Генератор тона на GP20; 0 выключает сигнал.
 bool platform_tone_set(uint32_t freq_hz);
+
+// Управление сторожевым таймером и причина последнего сброса.
+bool platform_watchdog_enable(uint32_t timeout_ms);
+void platform_watchdog_feed(void);
+bool platform_watchdog_caused_reset(uint32_t *restarts);

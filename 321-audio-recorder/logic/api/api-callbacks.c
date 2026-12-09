@@ -45,6 +45,9 @@ static void print_dma_cap(const uint16_t *samples, uint32_t count, uint32_t time
 static void cmd_stream_start(const command_t *command);
 static void cmd_stream_stop(const command_t *command);
 static void cmd_generate_tone(const command_t *command);
+static void cmd_wdt_enable(const command_t *command);
+static void cmd_hang(const command_t *command);
+static void cmd_reset_reason(const command_t *command);
 
 #define TELEMETRY_DEFAULT_PERIOD_MS 100u
 #define STREAM_BLINK_PERIOD_MS 250u
@@ -67,6 +70,9 @@ const api_command_t api_commands[] = {
     { "stream_start",     "start ADC stream: stream_start [8|16]",             cmd_stream_start      },
     { "stream_stop",      "stop ADC stream and report totals",                  cmd_stream_stop       },
     { "generate_tone",    "generate a tone: generate_tone <Hz>",                cmd_generate_tone     },
+    { "wdt_enable",       "enable watchdog: wdt_enable <timeout_ms>",           cmd_wdt_enable         },
+    { "hang",             "stop the superloop to test watchdog reset",          cmd_hang               },
+    { "reset_reason",     "show last reset cause and watchdog restart count",   cmd_reset_reason      },
     
     // LED
     { "led_enable",      "turn LED on",                                       cmd_led_enable      },
@@ -387,6 +393,37 @@ static void cmd_generate_tone(const command_t *command)
     } else {
         printf("tone: %u Hz\r\n", (unsigned)freq_hz);
     }
+}
+
+static void cmd_wdt_enable(const command_t *command)
+{
+    uint32_t timeout_ms;
+    if (command->argc != 1 || !parse_u32(command->argv[0], &timeout_ms)) {
+        printf("error: usage wdt_enable <timeout_ms>\r\n");
+        return;
+    }
+    if (!platform_watchdog_enable(timeout_ms)) {
+        printf("error: timeout_ms must be 1..8388\r\n");
+        return;
+    }
+    printf("wdt: enabled, timeout %u ms\r\n", (unsigned)timeout_ms);
+}
+
+static void cmd_hang(const command_t *command)
+{
+    (void)command;
+    printf("hang: superloop stopped\r\n");
+    while (1) {
+    }
+}
+
+static void cmd_reset_reason(const command_t *command)
+{
+    (void)command;
+    uint32_t restarts;
+    const bool watchdog = platform_watchdog_caused_reset(&restarts);
+    printf("reset: %s, restarts %u\r\n", watchdog ? "watchdog" : "other",
+           (unsigned)restarts);
 }
 
 
