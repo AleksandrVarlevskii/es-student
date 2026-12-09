@@ -4,6 +4,8 @@
 #include "hardware/adc.h"
 #include "hardware/dma.h"
 #include "hardware/irq.h"
+#include "hardware/pwm.h"
+#include "hardware/clocks.h"
 
 // Вход АЦП: вывод GP26, канал 0
 #define ADC_PIN 26
@@ -17,6 +19,8 @@
 
 // Вывод GP22 подаёт питание на RC-цепь через резистор
 #define CHARGE_PIN 22
+#define TONE_PIN 20
+#define TONE_COUNT_HZ 1000000u
 
 typedef enum {
     ADC_FREE,
@@ -45,6 +49,7 @@ static volatile bool stream_ready[2];
 static volatile uint32_t stream_overruns;
 static uint32_t stream_samples;
 static uint32_t stream_next;
+static uint tone_slice;
 
 
 
@@ -179,6 +184,14 @@ void platform_init(void){
     adc_init();
     adc_gpio_init(ADC_PIN);
     adc_set_temp_sensor_enabled(true);
+    gpio_set_function(TONE_PIN, GPIO_FUNC_PWM);
+    tone_slice = pwm_gpio_to_slice_num(TONE_PIN);
+    pwm_config tone_config = pwm_get_default_config();
+    pwm_config_set_clkdiv(&tone_config,
+                          (float)clock_get_hz(clk_sys) / (float)TONE_COUNT_HZ);
+    pwm_config_set_wrap(&tone_config, 49999u);
+    pwm_init(tone_slice, &tone_config, true);
+    pwm_set_gpio_level(TONE_PIN, 0);
     block_channel = dma_claim_unused_channel(true);
     dma_channel_set_irq1_enabled(block_channel, true);
     irq_set_exclusive_handler(DMA_IRQ_1, on_block_done);
@@ -201,6 +214,22 @@ float platform_temp_read(void)
     adc_select_input(ADC_TEMP_CHANNEL);
     const float sensor_voltage = adc_read() * ADC_VREF_V / ADC_LEVELS;
     return 27.0f - (sensor_voltage - 0.706f) / 0.001721f;
+}
+
+bool platform_tone_set(uint32_t freq_hz)
+{
+    if (freq_hz == 0) {
+        pwm_set_gpio_level(TONE_PIN, 0);
+        return true;
+    }
+    if (freq_hz < 20 || freq_hz > 20000) {
+        return false;
+    }
+
+    const uint32_t period_us = TONE_COUNT_HZ / freq_hz;
+    pwm_set_wrap(tone_slice, (uint16_t)(period_us - 1));
+    pwm_set_gpio_level(TONE_PIN, (uint16_t)(period_us / 2));
+    return true;
 }
 
 static bool on_capture(repeating_timer_t *timer)

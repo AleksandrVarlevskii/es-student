@@ -44,6 +44,7 @@ static void cmd_dma_cap(const command_t *command);
 static void print_dma_cap(const uint16_t *samples, uint32_t count, uint32_t time_us);
 static void cmd_stream_start(const command_t *command);
 static void cmd_stream_stop(const command_t *command);
+static void cmd_generate_tone(const command_t *command);
 
 #define TELEMETRY_DEFAULT_PERIOD_MS 100u
 #define STREAM_BLINK_PERIOD_MS 250u
@@ -65,6 +66,7 @@ const api_command_t api_commands[] = {
     { "dma_cap",          "capture ADC block using DMA: dma_cap <N>",           cmd_dma_cap           },
     { "stream_start",     "start ADC stream: stream_start [8|16]",             cmd_stream_start      },
     { "stream_stop",      "stop ADC stream and report totals",                  cmd_stream_stop       },
+    { "generate_tone",    "generate a tone: generate_tone <Hz>",                cmd_generate_tone     },
     
     // LED
     { "led_enable",      "turn LED on",                                       cmd_led_enable      },
@@ -367,6 +369,24 @@ static void cmd_stream_stop(const command_t *command)
            (unsigned)stream_task_get_frames(),
            (unsigned)stream_task_get_samples(),
            (unsigned)stream_task_get_overruns());
+}
+
+static void cmd_generate_tone(const command_t *command)
+{
+    uint32_t freq_hz;
+    if (command->argc != 1 || !parse_u32(command->argv[0], &freq_hz)) {
+        printf("error: usage generate_tone <Hz>\r\n");
+        return;
+    }
+    if (!platform_tone_set(freq_hz)) {
+        printf("error: Hz must be 0 or 20..20000\r\n");
+        return;
+    }
+    if (freq_hz == 0) {
+        printf("tone: off\r\n");
+    } else {
+        printf("tone: %u Hz\r\n", (unsigned)freq_hz);
+    }
 }
 
 

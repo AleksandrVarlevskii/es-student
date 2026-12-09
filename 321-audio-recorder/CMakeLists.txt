@@ -44,6 +44,7 @@ target_link_libraries(platform PRIVATE
     pico_unique_id
     hardware_adc
     hardware_dma
+    hardware_pwm
 )
 
 # ==========================================

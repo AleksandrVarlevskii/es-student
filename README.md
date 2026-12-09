@@ -22,3 +22,4 @@
 ![](https://github.com/AleksandrVarlevskii/es-student/actions/workflows/check-3-2-2.yml/badge.svg)
 ![](https://github.com/AleksandrVarlevskii/es-student/actions/workflows/check-3-2-3yml/badge.svg)
 ![](https://github.com/AleksandrVarlevskii/es-student/actions/workflows/check-3-2-4yml/badge.svg)
+![](https://github.com/AleksandrVarlevskii/es-student/actions/workflows/check-3-2-5yml/badge.svg)

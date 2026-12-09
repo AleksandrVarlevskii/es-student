@@ -64,3 +64,6 @@ const uint8_t *platform_stream_next(uint32_t *samples);
 void platform_stream_release(void);
 uint32_t platform_stream_overruns(void);
 void platform_write(const void *data, uint32_t bytes);
+
+// Генератор тона на GP20; 0 выключает сигнал.
+bool platform_tone_set(uint32_t freq_hz);
