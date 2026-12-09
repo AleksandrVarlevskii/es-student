@@ -1,0 +1,64 @@
+задание: 3.2.3
+проект: 321-audio-recorder
+устройство: 2e8a:000a
+серийный номер: 503558607A62241F
+порт: COM7
+начало: 2026-12-09T17:43:12
+   0.000 --> 
+   0.561 --> help
+   0.563 <-- help
+   0.563 <-- help               lists all device commands, starting with help, one line per command
+   0.563 <-- info               device passport
+   0.563 <-- uptime             time since reset
+   0.563 <-- get_voltage        voltage on GP26, ADC input 0
+   0.563 <-- get_temp           chip temperature, degrees Celsius
+   0.563 <-- tm_start           start telemetry: tm_start [period_ms]
+   0.563 <-- tm_stop            stop telemetry
+   0.564 <-- charge_on          start charging the RC circuit
+   0.564 <-- charge_off         stop charging the RC circuit
+   0.564 <-- timer_blink_start  blink led by timer: timer_blink_start <period_ms>
+   0.564 <-- timer_blink_stop   stop timer blink, number of toggles
+   0.564 <-- cap_start          capture ADC samples: cap_start <N> <period_us>
+   0.564 <-- cap_dump           print captured ADC samples and timing
+   0.564 <-- dma_cap            capture ADC block using DMA: dma_cap <N>
+   0.565 <-- led_enable         turn LED on
+   0.565 <-- led_disable        turn LED off
+   0.565 <-- led_blink          start blinking
+   0.565 <-- led_period         set blink period: led_period [ms]
+   0.565 <-- button             get button click count and reset: button
+   0.565 <-- pi_start           starts the calculation of pi and responds immediately, without waiting for the result.
+   0.565 <-- pi                 displays the result of the last calculation or the calculation status if there is no result.
+   0.565 <-- profiling          print all stopwatches since reset
+   0.624 <-- profiling_reset    reset all stopwatches
+   1.565 --> info
+   1.628 <-- info
+   1.628 <-- name: es-recorder
+   1.629 <-- version: 1.0.0
+   1.629 <-- project: 321-audio-recorder
+   1.629 <-- repo: https://github.com/AleksandrVarlevskii/es-student
+   1.629 <-- board: pico
+   1.629 <-- serial: 503558607A62241F
+   1.629 <-- chip: manufacturer 0x927, part 0x0002, revision 2
+   1.629 <-- pico-sdk: 2.3.0
+   2.572 --> dma_cap 1000
+   2.634 <-- dma_cap 1000
+   2.636 <-- dma_cap: 1000 samples in 22675 us, expected 22675 us, min 765 max 957 mean 954.1
+   3.073 --> dma_cap 4410
+   3.134 <-- dma_cap 4410
+   3.197 <-- dma_cap: 4410 samples in 99998 us, expected 100000 us, min 765 max 957 mean 955.4
+   3.575 --> dma_cap 8192
+   3.639 <-- dma_cap 8192
+   3.765 <-- dma_cap: 8192 samples in 185759 us, expected 185759 us, min 765 max 996 mean 955.6
+   4.079 --> uptime
+   4.142 <-- uptime
+   4.142 <-- uptime: 13363 ms
+   4.582 --> dma_cap 0
+   4.645 <-- dma_cap 0
+   4.646 <-- error: N must be 1..8192
+   5.086 --> dma_cap 9000
+   5.148 <-- dma_cap 9000
+   5.149 <-- error: N must be 1..8192
+   5.588 --> dma_cap
+   5.652 <-- dma_cap
+   5.652 <-- error: usage dma_cap <N>
+итог: отправлено кадров 10, принято строк 47
