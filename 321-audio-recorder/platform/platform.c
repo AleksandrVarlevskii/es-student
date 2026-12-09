@@ -64,7 +64,6 @@ static volatile uint32_t blink_toggles;
 
 static bool on_blink(repeating_timer_t *timer)
 {
-    (void)timer;
     blink_on = !blink_on;
     gpio_put(LED_PIN, blink_on);
     blink_toggles++;
@@ -79,8 +78,7 @@ bool platform_blink_start(uint32_t period_ms)
 
     platform_blink_stop();
     blink_toggles = 0;
-    blink_running = add_repeating_timer_ms(-(int32_t)period_ms,
-                                           on_blink, NULL, &blink_timer);
+    blink_running = add_repeating_timer_ms(-(int32_t)period_ms, on_blink, NULL, &blink_timer);
     return blink_running;
 }
 
