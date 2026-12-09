@@ -22,6 +22,7 @@ typedef enum {
     ADC_FREE,
     ADC_CAPTURE,
     ADC_BLOCK,
+    ADC_STREAM,
 } adc_user_t;
 
 static volatile adc_user_t adc_user;
@@ -38,6 +39,12 @@ static uint16_t block_samples[PLATFORM_BLOCK_MAX];
 static uint32_t block_start_us;
 static volatile uint32_t block_end_us;
 static volatile bool block_ready;
+static int stream_channels[2];
+static uint8_t stream_buffers[2][PLATFORM_STREAM_BYTES] __attribute__((aligned(4)));
+static volatile bool stream_ready[2];
+static volatile uint32_t stream_overruns;
+static uint32_t stream_samples;
+static uint32_t stream_next;
 
 
 
@@ -98,6 +105,21 @@ static void on_block_done(void)
     adc_one_shot();
     block_ready = true;
     adc_user = ADC_FREE;
+}
+
+static void on_stream_buffer(void)
+{
+    for (int i = 0; i < 2; i++) {
+        if (dma_channel_get_irq0_status((uint)stream_channels[i])) {
+            dma_channel_acknowledge_irq0((uint)stream_channels[i]);
+            dma_channel_set_write_addr((uint)stream_channels[i], stream_buffers[i], false);
+
+            if (stream_ready[(i + 1) % 2]) {
+                stream_overruns++;
+            }
+            stream_ready[i] = true;
+        }
+    }
 }
 
 void platform_charge_set(bool on)
@@ -161,6 +183,10 @@ void platform_init(void){
     dma_channel_set_irq1_enabled(block_channel, true);
     irq_set_exclusive_handler(DMA_IRQ_1, on_block_done);
     irq_set_enabled(DMA_IRQ_1, true);
+    stream_channels[0] = (int)dma_claim_unused_channel(true);
+    stream_channels[1] = (int)dma_claim_unused_channel(true);
+    irq_set_exclusive_handler(DMA_IRQ_0, on_stream_buffer);
+    irq_set_enabled(DMA_IRQ_0, true);
     return;
 }
 
@@ -295,5 +321,86 @@ const uint16_t *platform_block_samples(void)
 uint32_t platform_block_time_us(void)
 {
     return block_end_us - block_start_us;
+}
+
+bool platform_stream_start(uint8_t bits)
+{
+    if (adc_user != ADC_FREE || bits != 16) {
+        return false;
+    }
+
+    stream_samples = PLATFORM_STREAM_BYTES / 2;
+    adc_free_running();
+
+    for (int i = 0; i < 2; i++) {
+        const uint next_channel = (uint)stream_channels[(i + 1) % 2];
+        dma_channel_config config = dma_channel_get_default_config((uint)stream_channels[i]);
+        channel_config_set_transfer_data_size(&config, DMA_SIZE_16);
+        channel_config_set_read_increment(&config, false);
+        channel_config_set_write_increment(&config, true);
+        channel_config_set_dreq(&config, DREQ_ADC);
+        channel_config_set_chain_to(&config, next_channel);
+        dma_channel_configure((uint)stream_channels[i], &config,
+                              stream_buffers[i], &adc_hw->fifo, stream_samples, false);
+        dma_channel_set_irq0_enabled((uint)stream_channels[i], true);
+        stream_ready[i] = false;
+    }
+
+    stream_overruns = 0;
+    stream_next = 0;
+    adc_user = ADC_STREAM;
+    dma_channel_start((uint)stream_channels[0]);
+    adc_run(true);
+    return true;
+}
+
+void platform_stream_stop(void)
+{
+    if (adc_user != ADC_STREAM) {
+        return;
+    }
+
+    adc_run(false);
+    for (int i = 0; i < 2; i++) {
+        dma_channel_config config = dma_get_channel_config((uint)stream_channels[i]);
+        channel_config_set_chain_to(&config, (uint)stream_channels[i]);
+        dma_channel_set_config((uint)stream_channels[i], &config, false);
+    }
+    for (int i = 0; i < 2; i++) {
+        dma_channel_set_irq0_enabled((uint)stream_channels[i], false);
+        dma_channel_abort((uint)stream_channels[i]);
+        dma_channel_acknowledge_irq0((uint)stream_channels[i]);
+        stream_ready[i] = false;
+    }
+    adc_one_shot();
+    adc_user = ADC_FREE;
+}
+
+const uint8_t *platform_stream_next(uint32_t *samples)
+{
+    const uint32_t index = stream_next;
+    if (!stream_ready[index]) {
+        return NULL;
+    }
+    if (samples != NULL) {
+        *samples = stream_samples;
+    }
+    return stream_buffers[index];
+}
+
+void platform_stream_release(void)
+{
+    stream_ready[stream_next] = false;
+    stream_next = (stream_next + 1) % 2;
+}
+
+uint32_t platform_stream_overruns(void)
+{
+    return stream_overruns;
+}
+
+void platform_write(const void *data, uint32_t bytes)
+{
+    stdio_put_string((const char *)data, (int)bytes, false, false);
 }
 

@@ -11,6 +11,7 @@
 #include "platform/platform.h"
 #include "telemetry-task/telemetry-task.h"
 #include "block-task/block-task.h"
+#include "stream-task/stream-task.h"
 
 #include <ctype.h>
 #include <errno.h>
@@ -41,8 +42,11 @@ static void cmd_cap_start(const command_t *command);
 static void cmd_cap_dump(const command_t *command);
 static void cmd_dma_cap(const command_t *command);
 static void print_dma_cap(const uint16_t *samples, uint32_t count, uint32_t time_us);
+static void cmd_stream_start(const command_t *command);
+static void cmd_stream_stop(const command_t *command);
 
 #define TELEMETRY_DEFAULT_PERIOD_MS 100u
+#define STREAM_BLINK_PERIOD_MS 250u
 
 
 const api_command_t api_commands[] = {
@@ -59,6 +63,8 @@ const api_command_t api_commands[] = {
     { "cap_start",        "capture ADC samples: cap_start <N> <period_us>",    cmd_cap_start         },
     { "cap_dump",         "print captured ADC samples and timing",              cmd_cap_dump          },
     { "dma_cap",          "capture ADC block using DMA: dma_cap <N>",           cmd_dma_cap           },
+    { "stream_start",     "start ADC stream: stream_start [8|16]",             cmd_stream_start      },
+    { "stream_stop",      "stop ADC stream and report totals",                  cmd_stream_stop       },
     
     // LED
     { "led_enable",      "turn LED on",                                       cmd_led_enable      },
@@ -158,6 +164,15 @@ void api_print_telemetry(const telemetry_record_t *record)
            (unsigned long long)record->time_us,
            (double)record->voltage_v,
            (double)record->temp_c);
+}
+
+void api_send_frame(const stream_header_t *header, const uint8_t *data, uint32_t bytes)
+{
+    if (header == NULL || data == NULL) {
+        return;
+    }
+    platform_write(header, sizeof(*header));
+    platform_write(data, bytes);
 }
 
 static void cmd_tm_start(const command_t *command)
@@ -319,6 +334,39 @@ static void cmd_dma_cap(const command_t *command)
         !block_task_start(count, print_dma_cap)) {
         printf("error: adc busy\r\n");
     }
+}
+
+static void cmd_stream_start(const command_t *command)
+{
+    uint32_t bits = 16;
+    if (command->argc > 1 ||
+        (command->argc == 1 && !parse_u32(command->argv[0], &bits)) ||
+        (bits != 8 && bits != 16)) {
+        printf("error: usage stream_start [8|16]\r\n");
+        return;
+    }
+
+    if (telemetry_task_get_state() == TELEMETRY_STATE_RUN ||
+        !stream_task_start((uint8_t)bits)) {
+        printf("error: adc busy\r\n");
+        return;
+    }
+
+    led_task_set_state(LED_STATE_OFF);
+    platform_blink_start(STREAM_BLINK_PERIOD_MS);
+    printf("stream: started, %u Hz, %u bit\r\n",
+           (unsigned)PLATFORM_SAMPLE_RATE_HZ, (unsigned)bits);
+}
+
+static void cmd_stream_stop(const command_t *command)
+{
+    (void)command;
+    stream_task_stop();
+    platform_blink_stop();
+    printf("stream: stopped, %u frames, %u samples, %u overruns\r\n",
+           (unsigned)stream_task_get_frames(),
+           (unsigned)stream_task_get_samples(),
+           (unsigned)stream_task_get_overruns());
 }
 
 

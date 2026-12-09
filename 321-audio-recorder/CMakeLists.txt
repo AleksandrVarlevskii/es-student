@@ -24,7 +24,7 @@ target_compile_definitions(stdio_text_protocol PRIVATE
 # выключатель профилирования
 target_compile_definitions(profiling PUBLIC
     PROFILING_ENABLED=1
-    PROFILING_MAX_STOPWATCHES=7
+    PROFILING_MAX_STOPWATCHES=8
 )
 
 # ==========================================
@@ -57,6 +57,7 @@ add_library(logic STATIC
     logic/pi-task/pi-task.c
     logic/telemetry-task/telemetry-task.c
     logic/block-task/block-task.c
+    logic/stream-task/stream-task.c
 )
 
 # Путь к заголовкам — папка logic
