@@ -1,0 +1,148 @@
+\documentclass[11pt,a4paper,landscape]{article}
+\usepackage{fontspec}
+\usepackage[russian]{babel}
+\setmainfont{Times New Roman}
+\usepackage[margin=8mm]{geometry}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+\setlist[itemize]{leftmargin=1.2em,itemsep=2pt,topsep=2pt,parsep=0pt}
+\setlist[enumerate]{leftmargin=1.5em,itemsep=4pt,topsep=2pt,parsep=0pt}
+\definecolor{plantgreen}{HTML}{286B50}
+\definecolor{softgray}{HTML}{E5E9E6}
+\newcommand{\paneltitle}[1]{\section*{\color{plantgreen}\large #1}\vspace{-4pt}\color{plantgreen}\rule{\linewidth}{0.6pt}\color{black}\vspace{3pt}}
+\newcommand{\photobox}[2]{%
+  \fcolorbox{plantgreen}{white}{\begin{minipage}[c][#1][c]{0.91\linewidth}
+  \centering\color{plantgreen}\textbf{#2}\\[2pt]
+  \color{gray}\scriptsize Фото добавим после съёмки
+  \end{minipage}}}
+\newcommand{\panel}[1]{\begin{minipage}[t]{0.315\textwidth}\vspace{0pt}#1\end{minipage}}
+
+\begin{document}
+\small
+
+% Наружная сторона буклета.
+\noindent
+\panel{%
+  \centering\paneltitle{Состав устройства}
+  \begin{itemize}
+    \item \textbf{Электроды.} Клипсы контактируют с растением и регистрируют изменения сопротивления между точками подключения.
+    \item \textbf{Измерительный блок.} Аналоговая схема преобразует изменения сопротивления в сигнал для АЦП.
+    \item \textbf{Контроллер.} Raspberry Pi Pico (RP2040) считывает и фильтрует сигнал.
+    \item \textbf{Сервопривод.} FS90 поворачивает ручку Distortion через механический переходник.
+    \item \textbf{Педаль.} Аналоговая схема обрабатывает звук гитары.
+  \end{itemize}
+  \vspace{2mm}
+  \centering\includegraphics[width=0.96\linewidth]{funcShem.png}\\[-1mm]
+  {\scriptsize\color{gray}Измерительный сигнал управляет регулятором; звук проходит по аналоговому тракту}
+}
+\hfill
+\panel{%
+  \centering\paneltitle{Как работает PlantDist}
+  \begin{enumerate}
+    \item Подключите гитару к педали, а выход педали — к усилителю.
+    \item Закрепите электроды на растении и включите управляющий блок.
+    \item Pico определяет локальный уровень сопротивления и отслеживает его изменения.
+    \item Сервопривод двигает ручку Distortion: размах движения зависит от относительного изменения сопротивления, а частота — от среднего отклонения.
+  \end{enumerate}
+  \vspace{2mm}
+  \colorbox{softgray}{\parbox{0.94\linewidth}{\centering\textbf{Аудиосигнал остаётся аналоговым.} Цифровой блок измеряет сигнал растения и механически меняет настройку педали.}}
+  \vfill
+  {\scriptsize\color{gray}Tone и Level можно настраивать вручную.}
+}
+\hfill
+\panel{%
+  \centering\paneltitle{Живое управление звуком}
+  PlantDist связывает изменения электрического сопротивления растения с движением регулятора перегруза.
+
+  \vspace{3mm}
+  \textbf{В работе устройства}
+  \begin{itemize}
+    \item амплитуда движения сервы меняется вместе с относительным отклонением сопротивления;
+    \item частота колебаний зависит от среднего модуля отклонения;
+    \item после подключения измерительная база набирается заново;
+    \item при разрыве измерительной цепи привод переходит в заданное крайнее положение.
+  \end{itemize}
+
+  \vspace{3mm}
+  \textbf{Для музыканта}
+
+  Звук можно менять игрой и реакцией подключённого растения, сохраняя привычное ручное управление остальными настройками педали.
+}
+
+\newpage
+
+% Внутренняя сторона буклета.
+\noindent
+\panel{%
+  \centering\paneltitle{Готовое устройство}
+  PlantDist объединяет гитарную педаль Distortion, датчик электрических изменений растения и механический привод регулятора.
+
+  \vspace{3mm}
+  \textbf{Подключение}
+  \begin{itemize}
+    \item гитара подключается ко входу педали;
+    \item педаль подключается к усилителю;
+    \item электроды-клипсы подключаются к растению;
+    \item управляющий блок Pico и FS90 задаёт движение регулятора перегруза.
+  \end{itemize}
+
+  \vspace{2mm}
+  \colorbox{softgray}{\parbox{0.94\linewidth}{\centering Измерения влияют на положение регулятора, но не преобразуют гитарный звук в цифровой сигнал.}}
+}
+\hfill
+\panel{%
+  \centering\paneltitle{PlantDist в деталях}
+  \noindent
+  \begin{minipage}[t]{0.48\linewidth}\centering
+    \includegraphics[width=\linewidth,height=0.23\textheight,keepaspectratio]{docx_media/photo_pedal.png}\\[-1mm]
+    {\scriptsize\color{gray}Педаль}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.48\linewidth}\centering
+    \includegraphics[width=\linewidth,height=0.23\textheight,keepaspectratio]{docx_media/photo_flower.png}\\[-1mm]
+    {\scriptsize\color{gray}Контакт с растением}
+  \end{minipage}
+
+  \vspace{4mm}
+  \noindent
+  \begin{minipage}[t]{0.48\linewidth}\centering
+    \includegraphics[width=\linewidth,height=0.23\textheight,keepaspectratio]{docx_media/photo_control.jpg}\\[-1mm]
+    {\scriptsize\color{gray}Управляющий блок}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.48\linewidth}\centering
+    \includegraphics[width=\linewidth,height=0.23\textheight,keepaspectratio]{docx_media/photo_holder.jpg}\\[-1mm]
+    {\scriptsize\color{gray}Держатель сервопривода}
+  \end{minipage}
+}
+\hfill
+\panel{%
+  \centering
+  {\color{plantgreen}\Large\bfseries PLANTDIST}\\[1mm]
+  {\large Гитарная педаль Distortion с управлением от растения}
+  \vspace{5mm}
+
+  Электроды считывают изменения сопротивления растения. Raspberry Pi Pico обрабатывает измерение, а сервопривод поворачивает регулятор перегруза аналоговой педали.
+
+  \vspace{4mm}
+  \textbf{Команда}
+
+  Ярослав Инютин, Б03-505 — аналоговая схема и сборка педали\\
+  Александр Варлевский, Б03-502 — измерительная схема и прошивка\\
+  Алексей Мельников, Б03-504 — измерительная схема и корпус
+
+  \vfill
+  \begin{minipage}[t]{0.43\linewidth}
+    \centering\includegraphics[width=0.78\linewidth]{tg.png}\\[-1mm]
+    {\scriptsize Telegram}
+  \end{minipage}
+  \hfill
+  \begin{minipage}[t]{0.43\linewidth}
+    \centering\includegraphics[width=0.78\linewidth]{git.png}\\[-1mm]
+    {\scriptsize GitHub}
+  \end{minipage}
+}
+
+\end{document}

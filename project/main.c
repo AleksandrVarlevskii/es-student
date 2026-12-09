@@ -6,25 +6,31 @@
 #include "hardware/pwm.h"
 #include "hardware/uart.h"
 
-// ------------------- ПАРАМЕТРЫ, КОТОРЫЕ МОЖНО НАСТРОИТЬ -------------------
-// MAX_SINE_AMPLITUDE_DEG задает максимальный размах от центрального угла.
-// Из flower_data_20261206_110806.csv: у подключенного датчика медиана
-// |R_relative_pct| около 13%, а при активных изменениях значения выше.
-// До AMP_NOISE_FLOOR_PCT амплитуда нулевая; между этим порогом и
-// AMP_MAX_RESPONSE_PCT она линейно дорастает до максимума.
-// Если на касание реакции мало, уменьшите AMP_NOISE_FLOOR_PCT или
-// AMP_MAX_RESPONSE_PCT. Если серва реагирует на шум, увеличьте шумовой порог.
+// ------------------- НАСТРОЙКА ОТКЛИКА СЕРВЫ -------------------
+// Параметры подобраны по flower_data_20261206_113502.csv:
+// |R_relative_pct|: медиана ~18%, 90-й перцентиль ~46%; среднее отклонение:
+// медиана ~18%, 95-й перцентиль ~49%. Предыдущий диапазон до 50% насыщался.
+//
+// При подключённом цветке синус всегда имеет базовый размах BASE_AMPLITUDE_DEG,
+// чтобы серва продолжала колебаться и в покое. Изменение сопротивления добавляет
+// размах до MAX_SINE_AMPLITUDE_DEG. До AMP_NOISE_FLOOR_PCT добавки нет.
+// Снизьте AMP_MAX_RESPONSE_PCT для более сильного отклика на касание;
+// увеличьте AMP_NOISE_FLOOR_PCT, чтобы игнорировать мелкие изменения.
 #define MAX_SINE_AMPLITUDE_DEG       78.0f
-#define AMP_NOISE_FLOOR_PCT          8.0f
-#define AMP_MAX_RESPONSE_PCT         50.0f
+#define BASE_AMPLITUDE_DEG           15.0f
+#define AMP_NOISE_FLOOR_PCT          5.0f
+#define AMP_MAX_RESPONSE_PCT         100.0f
 
-// Частота зависит от среднего модуля относительного отклонения.
-// В новой записи обычный уровень среднего отклонения около 10-15%,
-// поэтому масштаб частоты также расширен: 8% — нижняя частота, 50% — верхняя.
-#define FREQ_MIN_HZ                  0.20f
+// Частота меняется от FREQ_MIN_HZ до FREQ_MAX_HZ по среднему модулю отклонения.
+// Достигает максимума при FREQ_MAX_RESPONSE_PCT. Увеличение этого порога
+// снижает чувствительность, уменьшение повышает её.
+#define FREQ_MIN_HZ                  0.50f
 #define FREQ_MAX_HZ                  3.00f
-#define FREQ_NOISE_FLOOR_PCT         8.0f
-#define FREQ_MAX_RESPONSE_PCT        50.0f
+// Ниже этого среднего отклонения частота остается минимальной.
+#define FREQ_NOISE_FLOOR_PCT         5.0f
+#define FREQ_MAX_RESPONSE_PCT        75.0f
+// Меньше значение — быстрее частота реагирует на изменение сигнала,
+// но сильнее слышны/видны кратковременные скачки.
 #define AVG_DEV_TIME_MS              350.0f
 
 // Сопротивление для относительного отклонения сравнивается с локальным
@@ -33,14 +39,16 @@
 #define RESISTANCE_MEAN_TIME_MS      8000.0f
 #define CONTACT_BASELINE_MS          180u
 
-// Контроль питания/лампы. GP27 измеряет напряжение после делителя 1:2,
-// поэтому напряжение источника равно ADC voltage * 2. Проверка при старте,
-// затем каждые 3 минуты. При низком напряжении лампа мигает без sleep/wait.
+// Контроль питания/лампы. Порог сравнивается именно с напряжением на GP27,
+// уже уменьшенным делителем 1:2. Проверка при старте, затем каждые 3 минуты.
+// При напряжении GP27 ниже 1,25 В лампа мигает без блокировки цикла.
 #define LAMP_PIN                     6u
+#define LAMP_ACTIVE_LEVEL            1u  // HIGH на GP6 включает лампу
+// Лампа включена постоянно с запуска; проверка напряжения не меняет GP6.
+#define LAMP_FORCE_ON_FOR_DEBUG      1u
 #define SUPPLY_ADC_PIN               27u  // GP27 / ADC1
-#define SUPPLY_DIVIDER_RATIO         2.0f
-#define LOW_VOLTAGE_ENTER_V          2.50f
-#define LOW_VOLTAGE_EXIT_V           2.60f  // гистерезис, чтобы не дребезжала индикация
+#define LOW_VOLTAGE_ENTER_V          1.25f  // непосредственно измеренное напряжение на GP27
+#define LOW_VOLTAGE_EXIT_V           1.30f  // порог возврата с небольшим гистерезисом
 #define SUPPLY_CHECK_INTERVAL_MS     180000u
 #define LAMP_BLINK_INTERVAL_MS       500u
 #define SUPPLY_AVERAGE_SAMPLES       16u
@@ -97,7 +105,7 @@ static uint16_t adc_median(uint16_t sample) {
     return sorted[median_count / 2u];
 }
 
-static float read_supply_voltage(void) {
+static float read_gp27_voltage(void) {
     adc_select_input(1); // GP27 / ADC1
     (void)adc_read();    // выбросить первое чтение после переключения канала
     uint32_t sum = 0;
@@ -107,7 +115,7 @@ static float read_supply_voltage(void) {
     adc_select_input(0); // вернуть датчик цветка на GP26 / ADC0
     const float adc_voltage = ((float)sum / (float)SUPPLY_AVERAGE_SAMPLES) *
         (ADC_VREF / 4095.0f);
-    return adc_voltage * SUPPLY_DIVIDER_RATIO;
+    return adc_voltage;
 }
 
 static float adc_to_resistance(uint16_t raw) {
@@ -144,7 +152,8 @@ int main(void) {
     gpio_set_function(UART_TX_PIN, GPIO_FUNC_UART);
     gpio_set_function(UART_RX_PIN, GPIO_FUNC_UART);
     gpio_init(LED_PIN); gpio_set_dir(LED_PIN, GPIO_OUT);
-    gpio_init(LAMP_PIN); gpio_set_dir(LAMP_PIN, GPIO_OUT); gpio_put(LAMP_PIN, 1);
+    gpio_init(LAMP_PIN); gpio_set_dir(LAMP_PIN, GPIO_OUT);
+    gpio_put(LAMP_PIN, LAMP_ACTIVE_LEVEL);
     adc_init(); adc_gpio_init(ADC_PIN); adc_gpio_init(SUPPLY_ADC_PIN); adc_select_input(0);
     servo_init();
 
@@ -167,35 +176,43 @@ int main(void) {
     absolute_time_t last_report = last_phase_time;
     uint32_t samples = 0;
     bool low_voltage = false;
+#if !LAMP_FORCE_ON_FOR_DEBUG
     bool lamp_output = true;
-    uint32_t last_voltage_check_ms = 0;
     uint32_t last_lamp_toggle_ms = 0;
+#endif
+    uint32_t last_voltage_check_ms = 0;
 
     while (true) {
         const uint32_t now_ms = to_ms_since_boot(get_absolute_time());
 
         // Первая проверка выполняется сразу при запуске, затем — раз в несколько минут.
         if (samples == 0 || now_ms - last_voltage_check_ms >= SUPPLY_CHECK_INTERVAL_MS) {
-            const float supply_voltage = read_supply_voltage();
-            if (!low_voltage && supply_voltage <= LOW_VOLTAGE_ENTER_V) {
+            const float gp27_voltage = read_gp27_voltage();
+            if (!low_voltage && gp27_voltage < LOW_VOLTAGE_ENTER_V) {
                 low_voltage = true;
-            } else if (low_voltage && supply_voltage >= LOW_VOLTAGE_EXIT_V) {
+            } else if (low_voltage && gp27_voltage >= LOW_VOLTAGE_EXIT_V) {
                 low_voltage = false;
             }
             last_voltage_check_ms = now_ms;
         }
 
+        // Отладочный режим принудительно держит GP6 в активном состоянии.
+        // При LAMP_FORCE_ON_FOR_DEBUG=0 включается штатное неблокирующее мигание.
+#if LAMP_FORCE_ON_FOR_DEBUG
+        gpio_put(LAMP_PIN, LAMP_ACTIVE_LEVEL);
+#else
         // Мигаем переключением GPIO по времени, не задерживая измерения и серву.
         if (low_voltage) {
             if (now_ms - last_lamp_toggle_ms >= LAMP_BLINK_INTERVAL_MS) {
                 lamp_output = !lamp_output;
-                gpio_put(LAMP_PIN, lamp_output);
+                gpio_put(LAMP_PIN, lamp_output ? LAMP_ACTIVE_LEVEL : !LAMP_ACTIVE_LEVEL);
                 last_lamp_toggle_ms = now_ms;
             }
         } else if (!lamp_output) {
             lamp_output = true;
-            gpio_put(LAMP_PIN, 1);
+            gpio_put(LAMP_PIN, LAMP_ACTIVE_LEVEL);
         }
+#endif
 
         const uint16_t adc_raw = adc_median(adc_read());
         const float resistance = adc_to_resistance(adc_raw);
@@ -267,7 +284,8 @@ int main(void) {
                 (AMP_MAX_RESPONSE_PCT - AMP_NOISE_FLOOR_PCT);
             if (amp_ratio < 0.0f) amp_ratio = 0.0f;
             if (amp_ratio > 1.0f) amp_ratio = 1.0f;
-            amplitude_deg = amp_ratio * MAX_SINE_AMPLITUDE_DEG;
+            amplitude_deg = BASE_AMPLITUDE_DEG + amp_ratio *
+                (MAX_SINE_AMPLITUDE_DEG - BASE_AMPLITUDE_DEG);
             float freq_ratio = (avg_abs_deviation - FREQ_NOISE_FLOOR_PCT) /
                 (FREQ_MAX_RESPONSE_PCT - FREQ_NOISE_FLOOR_PCT);
             if (freq_ratio < 0.0f) freq_ratio = 0.0f;
