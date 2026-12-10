@@ -1,0 +1,73 @@
+задание: 3.3.2
+проект: 331-uart
+устройство: 2e8a:000a
+серийный номер: 503558607A62241F
+порт: COM7
+начало: 2026-12-10T13:31:15
+   0.000 --> 
+   0.561 --> help
+   0.562 <-- help
+   0.562 <-- dbg stdio_text_protocol_handle:39 got help
+   0.562 <-- help               lists all device commands, starting with help, one line per command
+   0.562 <-- info               device passport
+   0.562 <-- uptime             time since reset
+   0.562 <-- edge               rise and fall of the RC line: edge pp|od
+   0.562 <-- loop               UART0 loopback: loop internal|pins
+   0.562 <-- echo               text through UART0 and back: echo <text>
+   0.562 <-- led_enable         turn LED on
+   0.562 <-- led_disable        turn LED off
+   0.562 <-- led_blink          start blinking
+   0.563 <-- led_period         set blink period: led_period [ms]
+   0.563 <-- button             get button click count and reset: button
+   0.563 <-- pi_start           starts the calculation of pi and responds immediately, without waiting for the result.
+   0.622 <-- pi                 displays the result of the last calculation or the calculation status if there is no result.
+   0.624 <-- profiling          print all stopwatches since reset
+   0.624 <-- profiling_reset    reset all stopwatches
+   1.622 --> info
+   1.623 <-- info
+   1.623 <-- dbg stdio_text_protocol_handle:39 got info
+   1.623 <-- name: es-uart
+   1.623 <-- version: 1.0.0
+   1.623 <-- project: 331-uart
+   1.623 <-- repo: https://github.com/AleksandrVarlevskii/es-student
+   1.623 <-- board: pico
+   1.623 <-- serial: 503558607A62241F
+   1.623 <-- chip: manufacturer 0x927, part 0x0002, revision 2
+   1.684 <-- pico-sdk: 2.3.0
+   2.680 --> loop internal
+   2.743 <-- loop internal
+   2.744 <-- dbg stdio_text_protocol_handle:39 got loop internal
+   2.744 <-- loop: internal
+   3.240 --> echo ping
+   3.302 <-- echo ping
+   3.303 <-- dbg stdio_text_protocol_handle:39 got echo ping
+   3.303 <-- rx: ping err: none
+   3.797 --> echo 0123456789ABCDEFGHIJKLMNOPQRSTUV
+   3.858 <-- echo 0123456789ABCDEFGHIJKLMNOPQRSTUV
+   3.858 <-- dbg stdio_text_protocol_handle:39 got echo 0123456789ABCDEFGHIJKLMNOPQRSTUV
+   3.858 <-- rx: 0123456789ABCDEFGHIJKLMNOPQRSTUV err: none
+   4.352 --> loop pins
+   4.414 <-- loop pins
+   4.414 <-- dbg stdio_text_protocol_handle:39 got loop pins
+   4.415 <-- loop: pins
+   4.913 --> echo ping
+   4.975 <-- echo ping
+   4.976 <-- dbg stdio_text_protocol_handle:39 got echo ping
+   4.976 <-- rx: ping err: none
+   5.474 --> echo 0123456789ABCDEFGHIJKLMNOPQRSTUV
+   5.536 <-- echo 0123456789ABCDEFGHIJKLMNOPQRSTUV
+   5.536 <-- dbg stdio_text_protocol_handle:39 got echo 0123456789ABCDEFGHIJKLMNOPQRSTUV
+   5.536 <-- rx: 0123456789ABCDEFGHIJKLMNOPQRSTUV err: none
+   6.036 --> echo 0123456789ABCDEFGHIJKLMNOPQRSTUVW
+   6.098 <-- echo 0123456789ABCDEFGHIJKLMNOPQRSTUVW
+   6.098 <-- dbg stdio_text_protocol_handle:39 got echo 0123456789ABCDEFGHIJKLMNOPQRSTUVW
+   6.098 <-- error: text longer than 32
+   6.538 --> echo
+   6.600 <-- echo
+   6.600 <-- dbg stdio_text_protocol_handle:39 got echo
+   6.600 <-- error: usage echo <text>
+   7.097 --> loop xx
+   7.160 <-- loop xx
+   7.161 <-- dbg stdio_text_protocol_handle:39 got loop xx
+   7.161 <-- error: usage loop internal|pins
+итог: отправлено кадров 12, принято строк 54

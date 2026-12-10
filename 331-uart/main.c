@@ -10,6 +10,7 @@
 #include "firmware.h"
 #include "platform/platform.h"
 #include "edge-task/edge-task.h"
+#include "uart-task/uart-task.h"
 
 
 
@@ -20,6 +21,7 @@ enum {
     STOPWATCH_BUTTON,
     STOPWATCH_PI,
     STOPWATCH_EDGE,
+    STOPWATCH_UART,
     STOPWATCH_COUNT
 };
 
@@ -31,6 +33,7 @@ static void profiling_init_all(void)
     profiling_stopwatch_init(STOPWATCH_BUTTON,  "button");
     profiling_stopwatch_init(STOPWATCH_PI,      "pi");
     profiling_stopwatch_init(STOPWATCH_EDGE,    "edge");
+    profiling_stopwatch_init(STOPWATCH_UART,    "uart");
 }
 
 
@@ -73,6 +76,10 @@ int main(){
         profiling_start(STOPWATCH_EDGE);
         edge_task_handle();
         profiling_stop(STOPWATCH_EDGE);
+
+        profiling_start(STOPWATCH_UART);
+        uart_task_handle();
+        profiling_stop(STOPWATCH_UART);
 
         profiling_start(STOPWATCH_COMMAND);
         const command_t *command = stdio_text_protocol_handle();

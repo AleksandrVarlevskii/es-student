@@ -9,11 +9,13 @@
 #include "firmware.h"
 #include "systime/systime.h"
 #include "edge-task/edge-task.h"
+#include "uart-task/uart-task.h"
 
 #include <ctype.h>
 #include <errno.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdio.h>
 
 
 // Прототипы — до таблицы
@@ -30,12 +32,17 @@ static void cmd_profiling(const command_t *command);
 static void cmd_profiling_reset(const command_t *command);
 static void cmd_edge(const command_t *command);
 static void print_edge(platform_line_mode_t mode, bool ok, uint32_t rise_us, uint32_t fall_us);
+static void cmd_loop(const command_t *command);
+static void cmd_echo(const command_t *command);
+static void print_echo(const uint8_t *data, size_t size, uint32_t errors);
 
 
 const api_command_t api_commands[] = {
     { "info",            "device passport",                                   cmd_info            },
     { "uptime",          "time since reset",                                  cmd_uptime          },
     { "edge",            "rise and fall of the RC line: edge pp|od",          cmd_edge            },
+    { "loop",            "UART0 loopback: loop internal|pins",                cmd_loop            },
+    { "echo",            "text through UART0 and back: echo <text>",           cmd_echo            },
     
     // LED
     { "led_enable",      "turn LED on",                                       cmd_led_enable      },
@@ -131,6 +138,68 @@ static void cmd_edge(const command_t *command)
     }
     if (!edge_task_start(mode, print_edge)) {
         printf("error: edge is busy\r\n");
+    }
+}
+
+static void print_uart_errors(uint32_t errors)
+{
+    printf("err:");
+    if (errors == 0) {
+        printf(" none");
+        return;
+    }
+    if (errors & PLATFORM_UART_FE) printf(" FE");
+    if (errors & PLATFORM_UART_PE) printf(" PE");
+    if (errors & PLATFORM_UART_BE) printf(" BE");
+    if (errors & PLATFORM_UART_OE) printf(" OE");
+}
+
+static void print_uart_bytes(const uint8_t *data, size_t size)
+{
+    for (size_t i = 0; i < size; i++) {
+        putchar(isprint((unsigned char)data[i]) ? (int)data[i] : '.');
+    }
+}
+
+static void print_echo(const uint8_t *data, size_t size, uint32_t errors)
+{
+    printf("rx: ");
+    print_uart_bytes(data, size);
+    printf(" ");
+    print_uart_errors(errors);
+    printf("\r\n");
+}
+
+static void cmd_loop(const command_t *command)
+{
+    if (command->argc != 1 ||
+        (strcmp(command->argv[0], "internal") != 0 &&
+         strcmp(command->argv[0], "pins") != 0)) {
+        printf("error: usage loop internal|pins\r\n");
+        return;
+    }
+
+    const bool internal = strcmp(command->argv[0], "internal") == 0;
+    platform_uart_loop_set(internal);
+    printf("loop: %s\r\n", internal ? "internal" : "pins");
+}
+
+static void cmd_echo(const command_t *command)
+{
+    if (command->argc != 1) {
+        printf("error: usage echo <text>\r\n");
+        return;
+    }
+
+    const char *text = command->argv[0];
+    const size_t size = strlen(text);
+    if (size > 32u) {
+        printf("error: text longer than 32\r\n");
+        return;
+    }
+    if (!uart_task_start(PLATFORM_UART0, PLATFORM_UART0,
+                         (const uint8_t *)text, size, print_echo)) {
+        printf("error: uart is busy\r\n");
     }
 }
 
