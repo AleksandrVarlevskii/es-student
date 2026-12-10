@@ -79,6 +79,7 @@ target_link_libraries(logic PRIVATE
     systime
     logging
     device
+    m
 )
 
 # ==========================================

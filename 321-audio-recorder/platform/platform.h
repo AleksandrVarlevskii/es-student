@@ -22,6 +22,7 @@ float platform_voltage_read(void);
 
 // Температура кристалла по встроенному датчику, в градусах Цельсия
 float platform_temp_read(void);
+float platform_adc_volts(float code);
 
 // Индикатор: светодиод мигает по будильнику, независимо от суперцикла.
 // false — период меньше 10 мс или больше 60 000 мс.

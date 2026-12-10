@@ -228,6 +228,11 @@ float platform_temp_read(void)
     return 27.0f - (sensor_voltage - 0.706f) / 0.001721f;
 }
 
+float platform_adc_volts(float code)
+{
+    return code * ADC_VREF_V / ADC_LEVELS;
+}
+
 bool platform_tone_set(uint32_t freq_hz)
 {
     if (freq_hz == 0) {
