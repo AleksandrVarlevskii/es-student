@@ -5,6 +5,7 @@
 #include "hardware/regs/uart.h"
 #include "hardware/structs/uart.h"
 #include "hardware/sync.h"
+#include "hardware/irq.h"
 
 #define ADC_PIN 26
 #define ADC_CHANNEL 0
@@ -16,10 +17,24 @@
 #define UART1_TX_PIN 8
 #define UART1_RX_PIN 9
 #define UART_BAUD 115200
+#define RX_BUFFER_SIZE 128
+
+static volatile uint8_t rx_buffer[RX_BUFFER_SIZE];
+static volatile uint32_t rx_count;
 
 static uart_inst_t *uart_of(platform_uart_t uart)
 {
     return uart == PLATFORM_UART0 ? uart0 : uart1;
+}
+
+static void on_uart0_rx(void)
+{
+    while (uart_is_readable(uart0)) {
+        const uint8_t byte = (uint8_t)(uart_get_hw(uart0)->dr & 0xffu);
+        if (rx_count < RX_BUFFER_SIZE) {
+            rx_buffer[rx_count++] = byte;
+        }
+    }
 }
 
 
@@ -88,6 +103,8 @@ void platform_init(void){
     uart_set_format(uart1, 8, 1, UART_PARITY_NONE);
     gpio_set_function(UART1_TX_PIN, GPIO_FUNC_UART);
     gpio_set_function(UART1_RX_PIN, GPIO_FUNC_UART);
+    irq_set_exclusive_handler(UART0_IRQ, on_uart0_rx);
+    irq_set_enabled(UART0_IRQ, true);
     return;
 }
 
@@ -117,6 +134,9 @@ void platform_uart_clear(platform_uart_t uart)
         (void)uart_get_hw(instance)->dr;
     }
     uart_get_hw(instance)->rsr = 0;
+    if (uart == PLATFORM_UART0) {
+        rx_count = 0;
+    }
 }
 
 bool platform_uart_put(platform_uart_t uart, uint8_t byte)
@@ -138,6 +158,18 @@ size_t platform_uart_read(platform_uart_t uart, uint8_t *data, size_t size)
 {
     uart_inst_t *instance = uart_of(uart);
     size_t count = 0;
+    if (uart == PLATFORM_UART0) {
+        const uint32_t buffered = rx_count;
+        while (count < size && count < buffered) {
+            data[count] = rx_buffer[count];
+            count++;
+        }
+        const uint32_t remaining = buffered - (uint32_t)count;
+        for (uint32_t i = 0; i < remaining; i++) {
+            rx_buffer[i] = rx_buffer[count + i];
+        }
+        rx_count = remaining;
+    }
     while (uart_is_readable(instance) && count < size) {
         data[count++] = (uint8_t)(uart_get_hw(instance)->dr & 0xffu);
     }
@@ -147,6 +179,11 @@ size_t platform_uart_read(platform_uart_t uart, uint8_t *data, size_t size)
 uint32_t platform_uart_errors(platform_uart_t uart)
 {
     return uart_get_hw(uart_of(uart))->rsr & 0x0fu;
+}
+
+void platform_uart_rx_irq_set(bool on)
+{
+    uart_set_irqs_enabled(uart0, on, false);
 }
 
 uint32_t platform_uart_baud_set(platform_uart_t uart, uint32_t baud)

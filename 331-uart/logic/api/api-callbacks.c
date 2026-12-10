@@ -42,10 +42,15 @@ static void cmd_parity(const command_t *command);
 static void print_link_forth(const uint8_t *data, size_t size, uint32_t errors);
 static void print_link_back(const uint8_t *data, size_t size, uint32_t errors);
 static void print_text(const uint8_t *data, size_t size, uint32_t errors);
+static void cmd_block(const command_t *command);
+static void print_block(const uint8_t *data, size_t size, uint32_t errors);
 static bool get_text_argument(const command_t *command, const char *usage, const char **text);
 
 #define MAX_ECHO_TEXT 32u
+#define BLOCK_SIZE 64u
 static const char text_line[] = "0123456789ABCDEFGHIJKLMNOPQRSTUV";
+static uint8_t block_data[BLOCK_SIZE];
+static bool block_irq_mode;
 
 
 const api_command_t api_commands[] = {
@@ -58,6 +63,7 @@ const api_command_t api_commands[] = {
     { "baud_shift",      "shift UART1 baud rate: baud_shift <percent>",        cmd_baud_shift      },
     { "text",            "32 characters from UART1 to UART0",                  cmd_text             },
     { "parity",          "parity of UART0 and UART1: parity <rx> <tx>",        cmd_parity           },
+    { "block",           "64 bytes from UART1 to UART0: block irq|poll",       cmd_block            },
     
     // LED
     { "led_enable",      "turn LED on",                                       cmd_led_enable      },
@@ -335,6 +341,39 @@ static void cmd_parity(const command_t *command)
     platform_uart_parity_set(PLATFORM_UART1, tx_parity);
     printf("parity: uart0 %s, uart1 %s\r\n",
            parity_name(rx_parity), parity_name(tx_parity));
+}
+
+static void print_block(const uint8_t *data, size_t size, uint32_t errors)
+{
+    platform_uart_rx_irq_set(false);
+    const bool match = size > 0 && size <= BLOCK_SIZE &&
+                       memcmp(data, block_data, size) == 0;
+    printf("block %s: %u/%u %s, ", block_irq_mode ? "irq" : "poll",
+           (unsigned)size, (unsigned)BLOCK_SIZE, match ? "match" : "mismatch");
+    print_uart_errors(errors);
+    printf("\r\n");
+}
+
+static void cmd_block(const command_t *command)
+{
+    if (command->argc != 1 ||
+        (strcmp(command->argv[0], "irq") != 0 &&
+         strcmp(command->argv[0], "poll") != 0)) {
+        printf("error: usage block irq|poll\r\n");
+        return;
+    }
+
+    const bool irq_mode = strcmp(command->argv[0], "irq") == 0;
+    for (uint32_t i = 0; i < BLOCK_SIZE; i++) {
+        block_data[i] = (uint8_t)i;
+    }
+    if (!uart_task_start(PLATFORM_UART1, PLATFORM_UART0, block_data,
+                         BLOCK_SIZE, print_block)) {
+        printf("error: uart is busy\r\n");
+        return;
+    }
+    block_irq_mode = irq_mode;
+    platform_uart_rx_irq_set(block_irq_mode);
 }
 
 

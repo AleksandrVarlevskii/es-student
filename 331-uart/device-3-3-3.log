@@ -3,10 +3,10 @@
 устройство: 2e8a:000a
 серийный номер: 503558607A62241F
 порт: COM7
-начало: 2026-12-10T14:59:09
+начало: 2026-12-10T15:08:49
    0.000 --> 
    0.562 --> help
-   0.564 <-- help
+   0.563 <-- help
    0.564 <-- dbg stdio_text_protocol_handle:39 got help
    0.564 <-- help               lists all device commands, starting with help, one line per command
    0.564 <-- info               device passport
@@ -18,161 +18,162 @@
    0.565 <-- baud_shift         shift UART1 baud rate: baud_shift <percent>
    0.565 <-- text               32 characters from UART1 to UART0
    0.565 <-- parity             parity of UART0 and UART1: parity <rx> <tx>
+   0.565 <-- block              64 bytes from UART1 to UART0: block irq|poll
    0.565 <-- led_enable         turn LED on
    0.565 <-- led_disable        turn LED off
    0.565 <-- led_blink          start blinking
    0.565 <-- led_period         set blink period: led_period [ms]
    0.565 <-- button             get button click count and reset: button
-   0.565 <-- pi_start           starts the calculation of pi and responds immediately, without waiting for the result.
-   0.625 <-- pi                 displays the result of the last calculation or the calculation status if there is no result.
-   0.626 <-- profiling          print all stopwatches since reset
-   0.626 <-- profiling_reset    reset all stopwatches
-   1.620 --> info
-   1.621 <-- info
-   1.621 <-- dbg stdio_text_protocol_handle:39 got info
-   1.621 <-- name: es-uart
-   1.621 <-- version: 1.0.0
-   1.621 <-- project: 331-uart
-   1.621 <-- repo: https://github.com/AleksandrVarlevskii/es-student
-   1.621 <-- board: pico
-   1.621 <-- serial: 503558607A62241F
-   1.621 <-- chip: manufacturer 0x927, part 0x0002, revision 2
-   1.682 <-- pico-sdk: 2.3.0
-   2.681 --> loop pins
-   2.744 <-- loop pins
-   2.744 <-- dbg stdio_text_protocol_handle:39 got loop pins
-   2.744 <-- loop: pins
-   3.241 --> parity none none
-   3.303 <-- parity none none
-   3.303 <-- dbg stdio_text_protocol_handle:39 got parity none none
-   3.304 <-- parity: uart0 none, uart1 none
-   3.799 --> baud_shift 0
-   3.863 <-- baud_shift 0
-   3.863 <-- dbg stdio_text_protocol_handle:39 got baud_shift 0
-   3.863 <-- baud_shift: uart1 115207 baud
-   4.301 --> link ping
-   4.363 <-- link ping
-   4.364 <-- dbg stdio_text_protocol_handle:39 got link ping
-   4.364 <-- 0->1: ping err: none
-   4.364 <-- 1->0: ping err: none
-   4.861 --> text
-   4.922 <-- text
-   4.923 <-- dbg stdio_text_protocol_handle:39 got text
-   4.923 <-- text: 32 chars 0123456789ABCDEFGHIJKLMNOPQRSTUV err: none
-   5.422 --> baud_shift 2
-   5.483 <-- baud_shift 2
-   5.483 <-- dbg stdio_text_protocol_handle:39 got baud_shift 2
-   5.484 <-- baud_shift: uart1 117508 baud
-   5.984 --> text
-   6.046 <-- text
-   6.047 <-- dbg stdio_text_protocol_handle:39 got text
-   6.047 <-- text: 32 chars 0123456789ABCDEFGHIJKLMNOPQRSTUV err: none
-   6.546 --> baud_shift -2
-   6.606 <-- baud_shift -2
-   6.606 <-- dbg stdio_text_protocol_handle:39 got baud_shift -2
-   6.607 <-- baud_shift: uart1 112892 baud
-   7.101 --> text
-   7.164 <-- text
-   7.165 <-- dbg stdio_text_protocol_handle:39 got text
-   7.165 <-- text: 32 chars 0123456789ABCDEFGHIJKLMNOPQRSTUV err: none
-   7.602 --> baud_shift -3
-   7.663 <-- baud_shift -3
-   7.663 <-- dbg stdio_text_protocol_handle:39 got baud_shift -3
-   7.664 <-- baud_shift: uart1 111731 baud
-   8.161 --> text
-   8.224 <-- text
-   8.224 <-- dbg stdio_text_protocol_handle:39 got text
-   8.224 <-- text: 32 chars 0123456789ABCDEFGHIJKLMNOPQRSTUV err: none
-   8.720 --> baud_shift -4
-   8.783 <-- baud_shift -4
-   8.783 <-- dbg stdio_text_protocol_handle:39 got baud_shift -4
-   8.783 <-- baud_shift: uart1 110595 baud
-   9.280 --> text
-   9.343 <-- text
-   9.343 <-- dbg stdio_text_protocol_handle:39 got text
-   9.343 <-- text: 32 chars 0123456789ABCDEFGHIJKLMNOPQRSTUV err: none
-   9.840 --> baud_shift -5
-   9.902 <-- baud_shift -5
-   9.902 <-- dbg stdio_text_protocol_handle:39 got baud_shift -5
-   9.902 <-- baud_shift: uart1 109433 baud
-  10.399 --> text
-  10.460 <-- text
-  10.460 <-- dbg stdio_text_protocol_handle:39 got text
-  10.460 <-- text: 32 chars 0123456789ABCDEFGHIJKLMNOPQRSTUV err: none
-  10.961 --> baud_shift -6
-  11.024 <-- baud_shift -6
-  11.024 <-- dbg stdio_text_protocol_handle:39 got baud_shift -6
-  11.024 <-- baud_shift: uart1 108295 baud
-  11.521 --> text
-  11.583 <-- text
-  11.584 <-- dbg stdio_text_protocol_handle:39 got text
-  11.584 <-- text: 32 chars 0123456789ABCDEFGHIJKLMNOPQRSTUV err: FE
-  12.082 --> baud_shift 3
-  12.143 <-- baud_shift 3
-  12.143 <-- dbg stdio_text_protocol_handle:39 got baud_shift 3
-  12.144 <-- baud_shift: uart1 118652 baud
-  12.640 --> text
-  12.702 <-- text
-  12.702 <-- dbg stdio_text_protocol_handle:39 got text
-  12.702 <-- text: 32 chars 0123456789ABCDEFGHIJKLMNOPQRSTUV err: none
-  13.201 --> baud_shift 4
-  13.262 <-- baud_shift 4
-  13.263 <-- dbg stdio_text_protocol_handle:39 got baud_shift 4
-  13.263 <-- baud_shift: uart1 119817 baud
-  13.763 --> text
-  13.825 <-- text
-  13.825 <-- dbg stdio_text_protocol_handle:39 got text
-  13.825 <-- text: 32 chars 0123456789ABCDEFGHIJKLMNOPQRSTUV err: none
-  14.325 --> baud_shift 5
-  14.386 <-- baud_shift 5
-  14.386 <-- dbg stdio_text_protocol_handle:39 got baud_shift 5
-  14.386 <-- baud_shift: uart1 120948 baud
-  14.883 --> text
-  14.945 <-- text
-  14.945 <-- dbg stdio_text_protocol_handle:39 got text
-  14.945 <-- text: 29 chars .L.&S...e..(..j.....S......U. err: none
-  15.384 --> baud_shift 6
-  15.446 <-- baud_shift 6
-  15.447 <-- dbg stdio_text_protocol_handle:39 got baud_shift 6
-  15.447 <-- baud_shift: uart1 122100 baud
-  15.942 --> text
-  16.004 <-- text
-  16.004 <-- dbg stdio_text_protocol_handle:39 got text
-  16.006 <-- text: 29 chars .......q......v.J...3........ err: none
-  16.499 --> baud_shift -10
-  16.560 <-- baud_shift -10
-  16.560 <-- dbg stdio_text_protocol_handle:39 got baud_shift -10
-  16.560 <-- baud_shift: uart1 103669 baud
-  17.001 --> text
-  17.064 <-- text
-  17.064 <-- dbg stdio_text_protocol_handle:39 got text
-  17.064 <-- text: 32 chars pqrstuvwxy...................... err: FE
-  17.562 --> baud_shift 0
-  17.623 <-- baud_shift 0
-  17.623 <-- dbg stdio_text_protocol_handle:39 got baud_shift 0
-  17.623 <-- baud_shift: uart1 115207 baud
-  18.125 --> parity even odd
-  18.188 <-- parity even odd
-  18.189 <-- dbg stdio_text_protocol_handle:39 got parity even odd
-  18.189 <-- parity: uart0 even, uart1 odd
-  18.687 --> text
-  18.749 <-- text
-  18.749 <-- dbg stdio_text_protocol_handle:39 got text
-  18.749 <-- text: 32 chars 0123456789ABCDEFGHIJKLMNOPQRSTUV err: PE
-  19.190 --> parity none none
-  19.252 <-- parity none none
-  19.252 <-- dbg stdio_text_protocol_handle:39 got parity none none
-  19.252 <-- parity: uart0 none, uart1 none
-  19.753 --> text
-  19.815 <-- text
-  19.816 <-- dbg stdio_text_protocol_handle:39 got text
-  19.816 <-- text: 32 chars 0123456789ABCDEFGHIJKLMNOPQRSTUV err: none
-  20.260 --> baud_shift 60
-  20.318 <-- baud_shift 60
-  20.320 <-- dbg stdio_text_protocol_handle:39 got baud_shift 60
-  20.320 <-- error: percent must be -50..50
-  20.818 --> parity even
-  20.881 <-- parity even
-  20.881 <-- dbg stdio_text_protocol_handle:39 got parity even
-  20.881 <-- error: usage parity none|even|odd none|even|odd
-итог: отправлено кадров 37, принято строк 134
+   0.624 <-- pi_start           starts the calculation of pi and responds immediately, without waiting for the result.
+   0.624 <-- pi                 displays the result of the last calculation or the calculation status if there is no result.
+   0.625 <-- profiling          print all stopwatches since reset
+   0.625 <-- profiling_reset    reset all stopwatches
+   1.570 --> info
+   1.571 <-- info
+   1.571 <-- dbg stdio_text_protocol_handle:39 got info
+   1.572 <-- name: es-uart
+   1.572 <-- version: 1.0.0
+   1.572 <-- project: 331-uart
+   1.572 <-- repo: https://github.com/AleksandrVarlevskii/es-student
+   1.572 <-- board: pico
+   1.572 <-- serial: 503558607A62241F
+   1.572 <-- chip: manufacturer 0x927, part 0x0002, revision 2
+   1.634 <-- pico-sdk: 2.3.0
+   2.575 --> loop pins
+   2.637 <-- loop pins
+   2.637 <-- dbg stdio_text_protocol_handle:39 got loop pins
+   2.637 <-- loop: pins
+   3.137 --> parity none none
+   3.201 <-- parity none none
+   3.203 <-- dbg stdio_text_protocol_handle:39 got parity none none
+   3.203 <-- parity: uart0 none, uart1 none
+   3.639 --> baud_shift 0
+   3.700 <-- baud_shift 0
+   3.701 <-- dbg stdio_text_protocol_handle:39 got baud_shift 0
+   3.701 <-- baud_shift: uart1 115207 baud
+   4.140 --> link ping
+   4.201 <-- link ping
+   4.203 <-- dbg stdio_text_protocol_handle:39 got link ping
+   4.203 <-- 0->1: ping err: none
+   4.203 <-- 1->0: ping err: none
+   4.701 --> text
+   4.762 <-- text
+   4.763 <-- dbg stdio_text_protocol_handle:39 got text
+   4.764 <-- text: 32 chars 0123456789ABCDEFGHIJKLMNOPQRSTUV err: none
+   5.262 --> baud_shift 2
+   5.325 <-- baud_shift 2
+   5.326 <-- dbg stdio_text_protocol_handle:39 got baud_shift 2
+   5.326 <-- baud_shift: uart1 117508 baud
+   5.763 --> text
+   5.825 <-- text
+   5.826 <-- dbg stdio_text_protocol_handle:39 got text
+   5.826 <-- text: 32 chars 0123456789ABCDEFGHIJKLMNOPQRSTUV err: none
+   6.326 --> baud_shift -2
+   6.388 <-- baud_shift -2
+   6.388 <-- dbg stdio_text_protocol_handle:39 got baud_shift -2
+   6.388 <-- baud_shift: uart1 112892 baud
+   6.826 --> text
+   6.889 <-- text
+   6.890 <-- dbg stdio_text_protocol_handle:39 got text
+   6.890 <-- text: 32 chars 0123456789ABCDEFGHIJKLMNOPQRSTUV err: none
+   7.329 --> baud_shift -3
+   7.391 <-- baud_shift -3
+   7.391 <-- dbg stdio_text_protocol_handle:39 got baud_shift -3
+   7.392 <-- baud_shift: uart1 111731 baud
+   7.891 --> text
+   7.954 <-- text
+   7.954 <-- dbg stdio_text_protocol_handle:39 got text
+   7.954 <-- text: 32 chars 0123456789ABCDEFGHIJKLMNOPQRSTUV err: none
+   8.393 --> baud_shift -4
+   8.456 <-- baud_shift -4
+   8.456 <-- dbg stdio_text_protocol_handle:39 got baud_shift -4
+   8.456 <-- baud_shift: uart1 110595 baud
+   8.896 --> text
+   8.959 <-- text
+   8.959 <-- dbg stdio_text_protocol_handle:39 got text
+   8.959 <-- text: 32 chars 0123456789ABCDEFGHIJKLMNOPQRSTUV err: none
+   9.398 --> baud_shift -5
+   9.459 <-- baud_shift -5
+   9.460 <-- dbg stdio_text_protocol_handle:39 got baud_shift -5
+   9.460 <-- baud_shift: uart1 109433 baud
+   9.960 --> text
+  10.022 <-- text
+  10.022 <-- dbg stdio_text_protocol_handle:39 got text
+  10.022 <-- text: 32 chars 0123456789ABCDEFGHIJKLMNOPQRSTUV err: none
+  10.521 --> baud_shift -6
+  10.585 <-- baud_shift -6
+  10.585 <-- dbg stdio_text_protocol_handle:39 got baud_shift -6
+  10.585 <-- baud_shift: uart1 108295 baud
+  11.028 --> text
+  11.089 <-- text
+  11.090 <-- dbg stdio_text_protocol_handle:39 got text
+  11.090 <-- text: 32 chars 0123456789ABCDEFGHIJKLMNOPQRSTUV err: FE
+  11.589 --> baud_shift 3
+  11.650 <-- baud_shift 3
+  11.651 <-- dbg stdio_text_protocol_handle:39 got baud_shift 3
+  11.651 <-- baud_shift: uart1 118652 baud
+  12.090 --> text
+  12.154 <-- text
+  12.154 <-- dbg stdio_text_protocol_handle:39 got text
+  12.154 <-- text: 32 chars 0123456789ABCDEFGHIJKLMNOPQRSTUV err: none
+  12.652 --> baud_shift 4
+  12.714 <-- baud_shift 4
+  12.716 <-- dbg stdio_text_protocol_handle:39 got baud_shift 4
+  12.716 <-- baud_shift: uart1 119817 baud
+  13.213 --> text
+  13.275 <-- text
+  13.276 <-- dbg stdio_text_protocol_handle:39 got text
+  13.276 <-- text: 32 chars 0123456789ABCDEFGHIJKLMNOPQRSTUV err: none
+  13.775 --> baud_shift 5
+  13.836 <-- baud_shift 5
+  13.838 <-- dbg stdio_text_protocol_handle:39 got baud_shift 5
+  13.838 <-- baud_shift: uart1 120948 baud
+  14.336 --> text
+  14.398 <-- text
+  14.399 <-- dbg stdio_text_protocol_handle:39 got text
+  14.399 <-- text: 29 chars .L.&S...e..(.....%-.......... err: none
+  14.836 --> baud_shift 6
+  14.899 <-- baud_shift 6
+  14.899 <-- dbg stdio_text_protocol_handle:39 got baud_shift 6
+  14.899 <-- baud_shift: uart1 122100 baud
+  15.398 --> text
+  15.461 <-- text
+  15.462 <-- dbg stdio_text_protocol_handle:39 got text
+  15.462 <-- text: 29 chars .......q......v.J...3........ err: none
+  15.960 --> baud_shift -10
+  16.023 <-- baud_shift -10
+  16.026 <-- dbg stdio_text_protocol_handle:39 got baud_shift -10
+  16.026 <-- baud_shift: uart1 103669 baud
+  16.523 --> text
+  16.584 <-- text
+  16.585 <-- dbg stdio_text_protocol_handle:39 got text
+  16.585 <-- text: 32 chars pqrstuvwxy...................... err: FE
+  17.083 --> baud_shift 0
+  17.144 <-- baud_shift 0
+  17.145 <-- dbg stdio_text_protocol_handle:39 got baud_shift 0
+  17.145 <-- baud_shift: uart1 115207 baud
+  17.644 --> parity even odd
+  17.707 <-- parity even odd
+  17.707 <-- dbg stdio_text_protocol_handle:39 got parity even odd
+  17.707 <-- parity: uart0 even, uart1 odd
+  18.146 --> text
+  18.208 <-- text
+  18.209 <-- dbg stdio_text_protocol_handle:39 got text
+  18.209 <-- text: 32 chars 0123456789ABCDEFGHIJKLMNOPQRSTUV err: PE
+  18.649 --> parity none none
+  18.711 <-- parity none none
+  18.711 <-- dbg stdio_text_protocol_handle:39 got parity none none
+  18.712 <-- parity: uart0 none, uart1 none
+  19.149 --> text
+  19.210 <-- text
+  19.211 <-- dbg stdio_text_protocol_handle:39 got text
+  19.211 <-- text: 32 chars 0123456789ABCDEFGHIJKLMNOPQRSTUV err: none
+  19.651 --> baud_shift 60
+  19.713 <-- baud_shift 60
+  19.713 <-- dbg stdio_text_protocol_handle:39 got baud_shift 60
+  19.713 <-- error: percent must be -50..50
+  20.211 --> parity even
+  20.273 <-- parity even
+  20.274 <-- dbg stdio_text_protocol_handle:39 got parity even
+  20.274 <-- error: usage parity none|even|odd none|even|odd
+итог: отправлено кадров 37, принято строк 135

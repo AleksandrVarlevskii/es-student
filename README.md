@@ -27,3 +27,4 @@
 ![](https://github.com/AleksandrVarlevskii/es-student/actions/workflows/check-3-3-1yml/badge.svg)
 ![](https://github.com/AleksandrVarlevskii/es-student/actions/workflows/check-3-3-2yml/badge.svg)
 ![](https://github.com/AleksandrVarlevskii/es-student/actions/workflows/check-3-3-3yml/badge.svg)
+![](https://github.com/AleksandrVarlevskii/es-student/actions/workflows/check-3-3-4yml/badge.svg)

@@ -1,0 +1,74 @@
+задание: 3.3.4
+проект: 331-uart
+устройство: 2e8a:000a
+серийный номер: 503558607A62241F
+порт: COM7
+начало: 2026-12-10T15:09:04
+   0.000 --> 
+   0.562 --> help
+   0.563 <-- help
+   0.563 <-- dbg stdio_text_protocol_handle:39 got help
+   0.565 <-- help               lists all device commands, starting with help, one line per command
+   0.565 <-- info               device passport
+   0.565 <-- uptime             time since reset
+   0.565 <-- edge               rise and fall of the RC line: edge pp|od
+   0.565 <-- loop               UART0 loopback: loop internal|pins
+   0.565 <-- echo               text through UART0 and back: echo <text>
+   0.565 <-- link               text from UART0 to UART1 and back: link <text>
+   0.565 <-- baud_shift         shift UART1 baud rate: baud_shift <percent>
+   0.565 <-- text               32 characters from UART1 to UART0
+   0.569 <-- parity             parity of UART0 and UART1: parity <rx> <tx>
+   0.576 <-- block              64 bytes from UART1 to UART0: block irq|poll
+   0.576 <-- led_enable         turn LED on
+   0.576 <-- led_disable        turn LED off
+   0.576 <-- led_blink          start blinking
+   0.576 <-- led_period         set blink period: led_period [ms]
+   0.576 <-- button             get button click count and reset: button
+   0.639 <-- pi_start           starts the calculation of pi and responds immediately, without waiting for the result.
+   0.639 <-- pi                 displays the result of the last calculation or the calculation status if there is no result.
+   0.639 <-- profiling          print all stopwatches since reset
+   0.639 <-- profiling_reset    reset all stopwatches
+   1.580 --> info
+   1.581 <-- info
+   1.581 <-- dbg stdio_text_protocol_handle:39 got info
+   1.581 <-- name: es-uart
+   1.581 <-- version: 1.0.0
+   1.581 <-- project: 331-uart
+   1.581 <-- repo: https://github.com/AleksandrVarlevskii/es-student
+   1.581 <-- board: pico
+   1.581 <-- serial: 503558607A62241F
+   1.581 <-- chip: manufacturer 0x927, part 0x0002, revision 2
+   1.642 <-- pico-sdk: 2.3.0
+   2.584 --> loop pins
+   2.646 <-- loop pins
+   2.647 <-- dbg stdio_text_protocol_handle:39 got loop pins
+   2.647 <-- loop: pins
+   3.086 --> parity none none
+   3.150 <-- parity none none
+   3.150 <-- dbg stdio_text_protocol_handle:39 got parity none none
+   3.150 <-- parity: uart0 none, uart1 none
+   3.588 --> baud_shift 0
+   3.650 <-- baud_shift 0
+   3.652 <-- dbg stdio_text_protocol_handle:39 got baud_shift 0
+   3.652 <-- baud_shift: uart1 115207 baud
+   4.148 --> block irq
+   4.212 <-- block irq
+   4.213 <-- dbg stdio_text_protocol_handle:39 got block irq
+   4.213 <-- block irq: 64/64 match, err: none
+   4.712 --> block poll
+   4.775 <-- block poll
+   4.775 <-- dbg stdio_text_protocol_handle:39 got block poll
+   4.775 <-- block poll: 32/64 match, err: OE
+   5.212 --> block irq
+   5.274 <-- block irq
+   5.274 <-- dbg stdio_text_protocol_handle:39 got block irq
+   5.274 <-- block irq: 64/64 match, err: none
+   5.773 --> block poll
+   5.834 <-- block poll
+   5.835 <-- dbg stdio_text_protocol_handle:39 got block poll
+   5.835 <-- block poll: 32/64 match, err: OE
+   6.334 --> block xx
+   6.396 <-- block xx
+   6.396 <-- dbg stdio_text_protocol_handle:39 got block xx
+   6.397 <-- error: usage block irq|poll
+итог: отправлено кадров 11, принято строк 56
