@@ -92,10 +92,10 @@ static void platform_charge_init(void)
     gpio_set_dir(CHARGE_PIN, GPIO_OUT);
 }
 
-static void adc_free_running(void)
+static void adc_free_running(bool bits8)
 {
     adc_select_input(ADC_CHANNEL);
-    adc_fifo_setup(true, true, 1, false, false);
+    adc_fifo_setup(true, true, 1, false, bits8);
     adc_set_clkdiv(ADC_CLOCK_HZ / PLATFORM_SAMPLE_RATE_HZ - 1.0f);
 }
 
@@ -361,7 +361,7 @@ bool platform_block_start(uint32_t count)
         return false;
     }
 
-    adc_free_running();
+    adc_free_running(false);
     dma_channel_config config = dma_channel_get_default_config(block_channel);
     channel_config_set_transfer_data_size(&config, DMA_SIZE_16);
     channel_config_set_read_increment(&config, false);
@@ -393,17 +393,19 @@ uint32_t platform_block_time_us(void)
 
 bool platform_stream_start(uint8_t bits)
 {
-    if (adc_user != ADC_FREE || bits != 16) {
+    if (adc_user != ADC_FREE || (bits != 8 && bits != 16)) {
         return false;
     }
 
-    stream_samples = PLATFORM_STREAM_BYTES / 2;
-    adc_free_running();
+    const bool bits8 = bits == 8;
+    stream_samples = PLATFORM_STREAM_BYTES / (bits / 8u);
+    adc_free_running(bits8);
 
     for (int i = 0; i < 2; i++) {
         const uint next_channel = (uint)stream_channels[(i + 1) % 2];
         dma_channel_config config = dma_channel_get_default_config((uint)stream_channels[i]);
-        channel_config_set_transfer_data_size(&config, DMA_SIZE_16);
+        channel_config_set_transfer_data_size(&config,
+                                              bits8 ? DMA_SIZE_8 : DMA_SIZE_16);
         channel_config_set_read_increment(&config, false);
         channel_config_set_write_increment(&config, true);
         channel_config_set_dreq(&config, DREQ_ADC);
