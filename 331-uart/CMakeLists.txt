@@ -16,6 +16,12 @@ add_compile_options(-Wall)
 # ==========================================
 add_subdirectory(../libs ${CMAKE_BINARY_DIR}/libs)
 
+# В протоколе команд отключаем отладочные строки, чтобы ответы прибора
+# совпадали с форматом, который разбирают проверки курса.
+target_compile_definitions(stdio_text_protocol PRIVATE
+    LOG_LEVEL=2
+)
+
 # выключатель профилирования
 target_compile_definitions(profiling PUBLIC
     PROFILING_ENABLED=1

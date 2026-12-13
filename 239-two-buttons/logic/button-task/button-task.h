@@ -4,14 +4,16 @@
 #include <stdint.h>
 
 #include "platform/platform.h"
-// функция, которую задача вызывает на каждое нажатие
+// функции, которые задача вызывает для короткого и долгого нажатия
 typedef void (*button_task_callback_t)(void);
 
 void button_task_handle(void); // обработчик задачи кнопка
 
 
 
-void button_task_init(button_task_callback_t* arr_on_press); // получает указатель на массив размера bUTTON_COUNT, где лежат указатели на функуии что выполняют кнопки. первая функция это первая кнопка.
+void button_task_init(platform_button_t button,
+                      button_task_callback_t on_short_press,
+                      button_task_callback_t on_long_press);
 
 
 bool button_task_is_pressed(platform_button_t platform_button); // нигде не используется, нужно только для по требованию задания

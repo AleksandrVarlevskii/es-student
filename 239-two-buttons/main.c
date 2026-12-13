@@ -43,8 +43,8 @@ int main(){
 
 
     led_task_init();
-    button_task_callback_t button_task_callback[2*BUTTON_COUNT] = {led_task_next_state, led_task_blink_state, led_task_next_period, NULL};
-    button_task_init(button_task_callback);
+    button_task_init(BUTTON_0, led_task_next_state, led_task_blink);
+    button_task_init(BUTTON_1, led_task_next_period, NULL);
     stdio_text_protocol_init();
     pi_task_init();
     profiling_init_all();

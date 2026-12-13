@@ -26,6 +26,7 @@ typedef struct {
     uint64_t last_toggle_us;
     uint64_t press_start_us;
     uint32_t click_counter;
+    bool long_press_reported;
 } button_t;
 
 
@@ -68,31 +69,24 @@ uint32_t button_task_get_press_count(platform_button_t platform_button){
 
 
 
-void button_task_init(button_task_callback_t* arr_on_press){
-    
-    for (int j=0; j<BUTTON_COUNT; j++){
-        button_t button = {
-            .state = BUTTON_STATE_RELEASED,
-            .platform_button = (platform_button_t)j,
-            .on_fast_press_callback = (arr_on_press != NULL) ? arr_on_press[2 * j]     : NULL,
-            .on_long_press_callback = (arr_on_press != NULL) ? arr_on_press[2 * j + 1] : NULL,
-            .click_counter = 0,
-            .last_toggle_us = systime_us(),
-            .press_start_us = 0,
-            
-        }; 
-        buttons[j] = button;
+void button_task_init(platform_button_t platform_button,
+                      button_task_callback_t on_short_press,
+                      button_task_callback_t on_long_press)
+{
+    if (platform_button >= BUTTON_COUNT) {
+        return;
     }
-    
-    // for (int j=0; j< BUTTON_COUNT; j++){
-    //         if(platform_button_read(buttons[j].platform_button)){
-    //     buttons[j].state= BUTTON_STATE_PRESSED_DEBOUNCE;
-    // }else {
-    //     buttons[j].state = BUTTON_STATE_RELEASED_DEBOUNCE;
-    // }
-    // }
-
-
+    button_t *button = &buttons[platform_button];
+    *button = (button_t){
+        .state = BUTTON_STATE_RELEASED,
+        .platform_button = platform_button,
+        .on_fast_press_callback = on_short_press,
+        .on_long_press_callback = on_long_press,
+        .last_toggle_us = systime_us(),
+        .press_start_us = 0,
+        .click_counter = 0,
+        .long_press_reported = false,
+    };
 }
 
 
@@ -108,6 +102,12 @@ void button_task_handle(void)
         switch (button->state)
         {
             case BUTTON_STATE_PRESSED:
+                if (!button->long_press_reported &&
+                    button->on_long_press_callback != NULL &&
+                    now_us - button->press_start_us >= BUTTON_LONG_PRESSING) {
+                    button->on_long_press_callback();
+                    button->long_press_reported = true;
+                }
                 if (pressed == false){ // кнопка отжата
                     button->state = BUTTON_STATE_RELEASED_DEBOUNCE;
                     button->last_toggle_us = now_us; 
@@ -124,12 +124,14 @@ void button_task_handle(void)
             case BUTTON_STATE_RELEASED_DEBOUNCE:
                 if (pressed == false && now_us - button->last_toggle_us >= BUTTON_DEBOUNCE_TIME){ // кнопка отжата и прошло время дребезга
                     button->state = BUTTON_STATE_RELEASED;
-                    if (button->press_start_us != 0 && now_us - button->press_start_us >= BUTTON_LONG_PRESSING && button->on_long_press_callback != NULL ){
-                        button->on_long_press_callback();
-                    }else{
-                        if (button->on_fast_press_callback != NULL){button->on_fast_press_callback();}
+                    if (button->on_long_press_callback != NULL &&
+                        !button->long_press_reported &&
+                        button->on_fast_press_callback != NULL) {
+                        button->on_fast_press_callback();
                     }
                     button->click_counter++;
+                    button->press_start_us = 0;
+                    button->long_press_reported = false;
                 }else if (pressed == true){
                     button->state = BUTTON_STATE_PRESSED_DEBOUNCE;
                     button->last_toggle_us = now_us; 
@@ -139,6 +141,12 @@ void button_task_handle(void)
             case BUTTON_STATE_PRESSED_DEBOUNCE:
                 if (pressed == true && now_us - button->last_toggle_us >= BUTTON_DEBOUNCE_TIME){ // кнопка нажата и прошло время дребезга
                     button->state = BUTTON_STATE_PRESSED;
+                    button->press_start_us = now_us;
+                    button->long_press_reported = false;
+                    if (button->on_long_press_callback == NULL &&
+                        button->on_fast_press_callback != NULL) {
+                        button->on_fast_press_callback();
+                    }
                 }else if(pressed == false){
                     button->state = BUTTON_STATE_RELEASED_DEBOUNCE;
                     button->last_toggle_us = now_us; 
