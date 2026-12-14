@@ -44,6 +44,7 @@ target_link_libraries(platform PRIVATE
     pico_stdlib
     pico_unique_id
     hardware_adc
+    hardware_dma
     hardware_uart
 )
 
@@ -58,6 +59,7 @@ add_library(logic STATIC
     logic/pi-task/pi-task.c
     logic/edge-task/edge-task.c
     logic/uart-task/uart-task.c
+    logic/block-task/block-task.c
 )
 
 # Путь к заголовкам — папка logic
