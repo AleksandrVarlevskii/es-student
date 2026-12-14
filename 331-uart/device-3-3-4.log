@@ -3,62 +3,62 @@
 устройство: 2e8a:000a
 серийный номер: 503558607A62241F
 порт: COM7
-начало: 2026-12-14T13:06:55
+начало: 2026-12-14T13:13:54
    0.000 --> 
-   0.501 --> help
-   0.503 <-- help
-   0.503 <-- help               lists all device commands, starting with help, one line per command
-   0.503 <-- info               device passport
-   0.503 <-- uptime             time since reset
-   0.503 <-- edge               rise and fall of the RC line: edge pp|od
-   0.504 <-- loop               UART0 loopback: loop internal|pins
-   0.504 <-- echo               text through UART0 and back: echo <text>
-   0.504 <-- link               text from UART0 to UART1 and back: link <text>
-   0.504 <-- baud_shift         shift UART1 baud rate: baud_shift <percent>
-   0.504 <-- text               32 characters from UART1 to UART0
-   0.504 <-- parity             parity of UART0 and UART1: parity <rx> <tx>
-   0.504 <-- block              64 bytes from UART1 to UART0: block irq|poll
-   0.504 <-- led_enable         turn LED on
-   0.504 <-- led_disable        turn LED off
-   0.504 <-- led_blink          start blinking
-   0.505 <-- led_period         set blink period: led_period [ms]
-   0.505 <-- button             get button click count and reset: button
-   0.505 <-- pi_start           starts the calculation of pi and responds immediately, without waiting for the result.
-   0.564 <-- pi                 displays the result of the last calculation or the calculation status if there is no result.
-   0.564 <-- profiling          print all stopwatches since reset
-   0.564 <-- profiling_reset    reset all stopwatches
-   1.509 --> info
-   1.571 <-- info
-   1.572 <-- name: es-uart
-   1.572 <-- version: 1.0.0
-   1.572 <-- project: 331-uart
-   1.572 <-- repo: https://github.com/AleksandrVarlevskii/es-student
-   1.572 <-- board: pico
-   1.572 <-- serial: 503558607A62241F
-   1.572 <-- chip: manufacturer 0x927, part 0x0002, revision 2
-   1.572 <-- pico-sdk: 2.3.0
-   2.569 --> loop pins
-   2.631 <-- loop pins
-   2.633 <-- loop: pins
-   3.128 --> parity none none
-   3.190 <-- parity none none
-   3.190 <-- parity: uart0 none, uart1 none
-   3.688 --> baud_shift 0
-   3.750 <-- baud_shift 0
-   3.752 <-- baud_shift: uart1 115207 baud
+   0.559 --> help
+   0.560 <-- help
+   0.560 <-- help               lists all device commands, starting with help, one line per command
+   0.560 <-- info               device passport
+   0.560 <-- uptime             time since reset
+   0.560 <-- edge               rise and fall of the RC line: edge pp|od
+   0.561 <-- loop               UART0 loopback: loop internal|pins
+   0.561 <-- echo               text through UART0 and back: echo <text>
+   0.561 <-- link               text from UART0 to UART1 and back: link <text>
+   0.561 <-- baud_shift         shift UART1 baud rate: baud_shift <percent>
+   0.561 <-- text               32 characters from UART1 to UART0
+   0.561 <-- parity             parity of UART0 and UART1: parity <rx> <tx>
+   0.561 <-- block              64 bytes from UART1 to UART0: block irq|poll
+   0.561 <-- led_enable         turn LED on
+   0.561 <-- led_disable        turn LED off
+   0.561 <-- led_blink          start blinking
+   0.562 <-- led_period         set blink period: led_period [ms]
+   0.562 <-- button             get button click count and reset: button
+   0.562 <-- pi_start           starts the calculation of pi and responds immediately, without waiting for the result.
+   0.621 <-- pi                 displays the result of the last calculation or the calculation status if there is no result.
+   0.622 <-- profiling          print all stopwatches since reset
+   0.622 <-- profiling_reset    reset all stopwatches
+   1.618 --> info
+   1.680 <-- info
+   1.681 <-- name: es-uart
+   1.681 <-- version: 1.0.0
+   1.681 <-- project: 331-uart
+   1.682 <-- repo: https://github.com/AleksandrVarlevskii/es-student
+   1.682 <-- board: pico
+   1.682 <-- serial: 503558607A62241F
+   1.682 <-- chip: manufacturer 0x927, part 0x0002, revision 2
+   1.682 <-- pico-sdk: 2.3.0
+   2.621 --> loop pins
+   2.683 <-- loop pins
+   2.683 <-- loop: pins
+   3.123 --> parity none none
+   3.185 <-- parity none none
+   3.185 <-- parity: uart0 none, uart1 none
+   3.685 --> baud_shift 0
+   3.749 <-- baud_shift 0
+   3.749 <-- baud_shift: uart1 115207 baud
    4.189 --> block irq
-   4.251 <-- block irq
-   4.252 <-- block irq: 0/64 mismatch, err: none
-   4.751 --> block poll
-   4.814 <-- block poll
-   4.814 <-- block poll: 0/64 mismatch, err: none
-   5.252 --> block irq
-   5.315 <-- block irq
-   5.315 <-- block irq: 0/64 mismatch, err: none
-   5.753 --> block poll
-   5.816 <-- block poll
-   5.816 <-- block poll: 0/64 mismatch, err: none
-   6.256 --> block xx
-   6.319 <-- block xx
-   6.319 <-- error: usage block irq|poll
+   4.253 <-- block irq
+   4.253 <-- block irq: 64/64 match, err: none
+   4.693 --> block poll
+   4.754 <-- block poll
+   4.756 <-- block poll: 32/64 match, err: OE
+   5.253 --> block irq
+   5.314 <-- block irq
+   5.314 <-- block irq: 64/64 match, err: none
+   5.813 --> block poll
+   5.877 <-- block poll
+   5.877 <-- block poll: 32/64 match, err: OE
+   6.314 --> block xx
+   6.378 <-- block xx
+   6.379 <-- error: usage block irq|poll
 итог: отправлено кадров 11, принято строк 46
