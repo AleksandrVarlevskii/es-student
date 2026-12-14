@@ -48,6 +48,7 @@ static bool get_text_argument(const command_t *command, const char *usage, const
 
 #define MAX_ECHO_TEXT 32u
 #define BLOCK_SIZE 64u
+#define UART_BASE_BAUD 115200u
 static const char text_line[] = "0123456789ABCDEFGHIJKLMNOPQRSTUV";
 static uint8_t block_data[BLOCK_SIZE];
 static bool block_irq_mode;
@@ -284,7 +285,7 @@ static void cmd_baud_shift(const command_t *command)
         return;
     }
 
-    const uint32_t requested = (uint32_t)(115200L * (100L + percent) / 100L);
+    const uint32_t requested = UART_BASE_BAUD * (100 + percent) / 100;
     const uint32_t actual = platform_uart_baud_set(PLATFORM_UART1, requested);
     printf("baud_shift: uart1 %u baud\r\n", (unsigned)actual);
 }
@@ -367,13 +368,13 @@ static void cmd_block(const command_t *command)
     for (uint32_t i = 0; i < BLOCK_SIZE; i++) {
         block_data[i] = (uint8_t)i;
     }
+    block_irq_mode = irq_mode;
+    platform_uart_rx_irq_set(irq_mode);
     if (!uart_task_start(PLATFORM_UART1, PLATFORM_UART0, block_data,
                          BLOCK_SIZE, print_block)) {
+        platform_uart_rx_irq_set(false);
         printf("error: uart is busy\r\n");
-        return;
     }
-    block_irq_mode = irq_mode;
-    platform_uart_rx_irq_set(block_irq_mode);
 }
 
 
